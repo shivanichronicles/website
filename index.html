@@ -1,549 +1,313 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Shivani Chronicles — Editorial Recipe Journal</title>
-
-  <!-- Google Fonts: Playfair Display & DM Sans -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <script>
-    if (window.tailwind) {
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              lotus: '#7A9A7E',
-              lotusDark: '#628066',
-              pista: '#C5D8A4',
-              pistaSoft: '#EEF4E2',
-              blush: '#E8D5D5',
-              blushSoft: '#F7EFEF',
-              ivory: '#FAF9F6',
-              forest: '#2F3E34',
-              forestMuted: '#5A6B60',
-              borderSoft: '#E5E7E0'
-            },
-            fontFamily: {
-              serif: ['"Playfair Display"', 'Georgia', 'serif'],
-              sans: ['"DM Sans"', 'system-ui', 'sans-serif']
-            }
-          }
-        }
-      };
-    }
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lotus: '#7A9A7E',
+            pista: '#C5D8A4',
+            blush: '#E8D5D5',
+            ivory: '#FAF9F6',
+            forest: '#2F3E34',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
   </script>
-
-  <!-- Supabase JS Client v2 (CDN) - Safely guarded in JS -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Lucide Icons (CDN) - Safely guarded in JS -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
-    :root {
-      --lotus: #7A9A7E;
-      --lotus-dark: #628066;
-      --pista: #C5D8A4;
-      --pista-soft: #EEF4E2;
-      --blush: #E8D5D5;
-      --blush-soft: #F7EFEF;
-      --ivory: #FAF9F6;
-      --forest: #2F3E34;
-      --forest-muted: #5A6B60;
-      --border-soft: #E5E7E0;
-    }
-
-    body {
-      background-color: var(--ivory);
-      color: var(--forest);
-      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-    }
-
-    .font-serif {
-      font-family: 'Playfair Display', Georgia, serif;
-    }
-
-    .bg-ivory { background-color: var(--ivory); }
-    .bg-lotus { background-color: var(--lotus); }
-    .bg-lotusDark { background-color: var(--lotus-dark); }
-    .bg-pista { background-color: var(--pista); }
-    .bg-pistaSoft { background-color: var(--pista-soft); }
-    .bg-blush { background-color: var(--blush); }
-    .bg-blushSoft { background-color: var(--blush-soft); }
-    .bg-forest { background-color: var(--forest); }
-    .text-lotus { color: var(--lotus); }
-    .text-pista { color: var(--pista); }
-    .text-blush { color: var(--blush); }
-    .text-ivory { color: var(--ivory); }
-    .text-forest { color: var(--forest); }
-    .text-forestMuted { color: var(--forest-muted); }
-    .border-lotus { border-color: var(--lotus); }
-    .border-pista { border-color: var(--pista); }
-    .border-blush { border-color: var(--blush); }
-    .border-borderSoft { border-color: var(--border-soft); }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .cook-mode-active .cook-step-text {
-      font-size: 1.35rem;
-      line-height: 1.75;
-    }
-    .cook-mode-active .cook-ing-text {
-      font-size: 1.15rem;
-    }
-
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
-      #recipe-detail-modal {
-        position: static !important;
-        display: block !important;
-        overflow: visible !important;
-        background: #fff !important;
-      }
-      #recipe-detail-card {
-        box-shadow: none !important;
-        border: none !important;
-        max-height: none !important;
-        max-width: 100% !important;
-      }
-    }
+    body { background-color: #FAF9F6; color: #2F3E34; font-family: Inter, system-ui, sans-serif; }
+    .font-editorial { font-family: "Cormorant Garamond", Georgia, serif; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-pista selection:text-forest">
+<body class="min-h-screen flex flex-col bg-ivory text-forest">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur border-b border-forest/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <button id="brandHomeBtn" class="text-left group">
+        <span class="font-editorial text-3xl font-semibold tracking-tight text-forest block leading-none">Shivani Chronicles</span>
+        <span class="text-xs uppercase tracking-[0.2em] text-lotus">Recipes & Kitchen Stories</span>
+      </button>
 
-  <!-- ========================================================= -->
-  <!-- PUBLIC NAVBAR (No Admin button here)                      -->
-  <!-- ========================================================= -->
-  <header class="sticky top-0 z-40 bg-ivory/90 backdrop-blur-md border-b border-borderSoft no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <a href="#top" id="brand-home-link" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-full bg-lotus text-white flex items-center justify-center ring-2 ring-blush shadow-sm group-hover:scale-105 transition">
-          <i data-lucide="leaf" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <span class="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-forest block leading-none">
-            Shivani Chronicles
-          </span>
-          <span class="text-[11px] uppercase tracking-[0.18em] text-forestMuted font-medium mt-1 block">
-            Recipes &amp; Kitchen Stories
-          </span>
-        </div>
-      </a>
+      <div class="flex items-center gap-3 flex-1 max-w-md">
+        <input id="searchInput" type="search" placeholder="Search recipes or ingredients..."
+          class="w-full rounded-full border border-forest/20 bg-white px-4 py-2 text-sm focus:outline-none focus:border-lotus" />
+      </div>
 
-      <div class="flex items-center gap-2 sm:gap-3">
-        <a href="https://instagram.com/shivanichronicles" target="_blank" rel="noopener noreferrer"
-           class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-forestMuted hover:text-forest hover:bg-pistaSoft transition">
-          <i data-lucide="instagram" class="w-4 h-4"></i> @shivanichronicles
-        </a>
-        <button id="header-saved-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-blush bg-blushSoft text-forest hover:bg-blush transition shadow-sm">
-          <i data-lucide="heart" class="w-4 h-4 text-lotus"></i>
-          <span>Bookmarks</span>
-          <span id="saved-count-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-lotus text-white font-bold">0</span>
+      <div class="flex items-center gap-2">
+        <button id="bookmarksToggleBtn" class="rounded-full border border-forest/20 bg-white px-3.5 py-2 text-xs font-medium hover:bg-blush/50 transition">
+          Bookmarks <span id="bookmarkCount" class="ml-1 font-semibold">0</span>
         </button>
+        <span id="envBadge" class="hidden sm:inline-flex items-center rounded-full bg-pista/60 px-3 py-1.5 text-xs font-medium text-forest">
+          Supabase
+        </span>
       </div>
     </div>
+
+    <!-- Categories -->
+    <nav id="categoryBar" class="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto"></nav>
   </header>
 
-  <!-- ========================================================= -->
-  <!-- MAIN PUBLIC VIEW                                          -->
-  <!-- ========================================================= -->
-  <main id="top" class="flex-1 no-print">
-    <!-- Hero Spotlight -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 sm:pt-12 sm:pb-14">
-      <div id="hero-container"></div>
-    </section>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    <!-- Public Viewer -->
+    <section id="publicView">
+      <div id="featuredBanner" class="mb-8 hidden"></div>
 
-    <!-- Search & Filter Bar -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-borderSoft shadow-sm flex flex-col lg:flex-row lg:items-center gap-4">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-4 h-4 text-forestMuted absolute left-4 top-1/2 -translate-y-1/2"></i>
-          <input id="search-input" type="search" placeholder="Search recipes, ingredients, or tags (e.g., pistachio, matcha, vegan)..."
-                 class="w-full pl-11 pr-4 py-3 rounded-2xl bg-ivory border border-borderSoft text-sm text-forest placeholder:text-forestMuted/70 focus:outline-none focus:ring-2 focus:ring-lotus/40 focus:bg-white transition" />
-        </div>
-        <div id="category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></div>
-      </div>
-    </section>
-
-    <!-- Recipe Grid -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-      <div class="flex items-center justify-between mb-6">
-        <h2 id="grid-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-forest">Latest Recipes</h2>
-        <span id="grid-count" class="text-xs font-semibold uppercase tracking-wider text-forestMuted bg-pistaSoft px-3 py-1.5 rounded-full">0 recipes</span>
+      <div class="flex items-baseline justify-between mb-5">
+        <h2 class="font-editorial text-3xl font-semibold">Latest Recipes</h2>
+        <span id="recipeCountLabel" class="text-sm text-forest/70">0 recipes</span>
       </div>
 
-      <div id="recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+      <div id="recipeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-      <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-pista">
-        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blushSoft text-lotus flex items-center justify-center">
-          <i data-lucide="utensils-crossed" class="w-7 h-7"></i>
-        </div>
-        <h3 class="font-serif text-xl font-semibold text-forest">No recipes found</h3>
-        <p class="text-sm text-forestMuted mt-1 mb-5">Try clearing your search or choosing another category.</p>
-        <button id="reset-filters-btn" type="button"
-                class="px-5 py-2.5 rounded-full bg-lotus text-white text-sm font-semibold hover:bg-lotusDark transition">
+      <div id="emptyState" class="hidden text-center py-16 rounded-2xl border border-dashed border-forest/20 bg-white/60">
+        <h3 class="font-editorial text-2xl mb-2">No recipes found</h3>
+        <p class="text-sm text-forest/70 mb-4">Try clearing your search or choosing another category.</p>
+        <button id="resetFiltersBtn" class="rounded-full bg-lotus text-white px-5 py-2 text-sm font-medium hover:opacity-90">
           Reset Filters
         </button>
       </div>
     </section>
-  </main>
 
-  <!-- ========================================================= -->
-  <!-- FOOTER (Hidden/Subtle Admin Link at Bottom)               -->
-  <!-- ========================================================= -->
-  <footer class="bg-forest text-ivory mt-auto no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="text-center sm:text-left">
-        <p class="font-serif text-xl font-semibold tracking-tight">Shivani Chronicles</p>
-        <p class="text-xs text-ivory/70 mt-1">Crafted with seasonal ingredients &amp; warm kitchen notes. &copy; <span id="footer-year"></span></p>
-      </div>
-      <div class="flex items-center gap-6 text-sm">
-        <a href="https://instagram.com/shivanichronicles" target="_blank" rel="noopener noreferrer"
-           class="text-ivory/80 hover:text-pista transition inline-flex items-center gap-1.5">
-          <i data-lucide="instagram" class="w-4 h-4"></i> Instagram
-        </a>
-        <a href="#admin" id="footer-admin-link" class="text-xs text-ivory/40 hover:text-pista transition">
-          Admin
-        </a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ========================================================= -->
-  <!-- DETAILED RECIPE MODAL (with #recipe-<id> hash link)       -->
-  <!-- ========================================================= -->
-  <div id="recipe-detail-modal" class="hidden fixed inset-0 z-50 bg-forest/60 backdrop-blur-sm overflow-y-auto p-0 sm:p-6">
-    <div id="recipe-detail-card" class="bg-ivory min-h-screen sm:min-h-0 sm:max-w-4xl mx-auto sm:rounded-3xl shadow-2xl border border-pista overflow-hidden">
-      <!-- Sticky Toolbar -->
-      <div class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-borderSoft px-4 sm:px-6 py-3 flex items-center justify-between gap-2 no-print">
-        <button id="close-detail-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-pistaSoft text-forest text-xs sm:text-sm font-semibold hover:bg-pista transition">
-          <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
-        </button>
-
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <button id="detail-cook-mode-btn" type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-borderSoft text-xs font-semibold text-forest hover:bg-pistaSoft transition"
-                  title="Toggle Cook Mode">
-            <i data-lucide="glasses" class="w-4 h-4"></i> <span class="hidden sm:inline">Cook Mode</span>
-          </button>
-          <button id="detail-copy-btn" type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-borderSoft text-xs font-semibold text-forest hover:bg-pistaSoft transition"
-                  title="Copy Ingredients">
-            <i data-lucide="copy" class="w-4 h-4"></i> <span class="hidden sm:inline">Copy</span>
-          </button>
-          <button id="detail-print-btn" type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-borderSoft text-xs font-semibold text-forest hover:bg-pistaSoft transition"
-                  title="Print Recipe">
-            <i data-lucide="printer" class="w-4 h-4"></i>
-          </button>
-          <button id="detail-save-btn" type="button"
-                  class="p-2 rounded-full border border-blush bg-blushSoft text-lotus hover:bg-blush transition"
-                  title="Bookmark Recipe">
-            <i data-lucide="heart" class="w-4 h-4"></i>
-          </button>
+    <!-- Recipe Detail Modal / Drawer -->
+    <section id="detailView" class="hidden max-w-3xl mx-auto bg-white rounded-3xl border border-forest/10 p-6 sm:p-8 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <button id="backToFeedBtn" class="text-sm font-medium text-lotus hover:underline">← Back</button>
+        <div class="flex items-center gap-2">
+          <button id="cookModeBtn" class="rounded-full bg-pista/70 px-4 py-1.5 text-xs font-semibold">Cook Mode</button>
+          <button id="copyLinkBtn" class="rounded-full border border-forest/20 px-4 py-1.5 text-xs font-medium">Copy Link</button>
         </div>
       </div>
+      <div id="detailContent"></div>
+    </section>
 
-      <div id="recipe-detail-body" class="p-5 sm:p-8"></div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- FLOATING COOKING TIMER BAR                                -->
-  <!-- ========================================================= -->
-  <div id="timer-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] bg-forest text-ivory px-5 py-3 rounded-full shadow-2xl border border-pista/40 flex items-center gap-4 no-print">
-    <i data-lucide="timer" class="w-5 h-5 text-pista"></i>
-    <div>
-      <p id="timer-label" class="text-[10px] uppercase tracking-wider text-pista leading-none">Step Timer</p>
-      <p id="timer-display" class="font-mono text-lg font-bold leading-tight">00:00</p>
-    </div>
-    <button id="timer-toggle-btn" type="button" class="px-3 py-1 rounded-full bg-pista text-forest text-xs font-bold hover:opacity-90">Pause</button>
-    <button id="timer-close-btn" type="button" class="p-1 text-ivory/70 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- ADMIN PORTAL OVERLAY (#admin)                             -->
-  <!-- ========================================================= -->
-  <div id="admin-portal-modal" class="hidden fixed inset-0 z-50 bg-ivory overflow-y-auto no-print">
-    <!-- Top Bar -->
-    <div class="sticky top-0 z-30 bg-white border-b border-pista px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3 shadow-sm">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-lotus text-white flex items-center justify-center ring-2 ring-blush">
-          <i data-lucide="chef-hat" class="w-5 h-5"></i>
-        </div>
+    <!-- Admin Portal (/#admin) -->
+    <section id="adminView" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-forest/10 pb-4">
         <div>
-          <h2 class="font-serif text-lg sm:text-xl font-semibold text-forest leading-tight">Shivani's Studio</h2>
-          <p id="admin-sync-status" class="text-[11px] text-forestMuted flex items-center gap-1.5 font-medium"></p>
+          <h2 class="font-editorial text-3xl font-semibold">Shivani's Studio</h2>
+          <p id="modeStatusText" class="text-xs text-forest/70 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openSqlModalBtn" class="rounded-full border border-forest/20 bg-white px-4 py-2 text-xs font-medium hover:bg-ivory">
+            DB Setup SQL
+          </button>
+          <button id="newRecipeBtn" class="hidden rounded-full bg-lotus text-white px-4 py-2 text-xs font-medium hover:opacity-90">
+            New Recipe
+          </button>
+          <button id="signOutBtn" class="hidden rounded-full bg-blush text-forest px-4 py-2 text-xs font-semibold hover:opacity-90">
+            Sign Out
+          </button>
+          <button id="exitAdminBtn" class="rounded-full border border-forest/20 px-4 py-2 text-xs font-medium">
+            Exit
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="admin-sql-setup-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-pista bg-pistaSoft text-forest text-xs font-semibold hover:bg-pista transition">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">DB Setup SQL</span>
-        </button>
-        <button id="admin-signout-btn" type="button"
-                class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-blush bg-blushSoft text-forest text-xs font-semibold hover:bg-blush transition">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Sign Out</span>
-        </button>
-        <button id="admin-new-recipe-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-lotus text-white text-xs sm:text-sm font-semibold hover:bg-lotusDark transition shadow-sm">
-          <i data-lucide="plus" class="w-4 h-4"></i> New Recipe
-        </button>
-        <button id="close-admin-btn" type="button"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-borderSoft bg-ivory text-forest text-xs sm:text-sm font-semibold hover:bg-pistaSoft transition">
-          <i data-lucide="x" class="w-4 h-4"></i> Exit
-        </button>
-      </div>
-    </div>
-
-    <!-- Login Gate (Supabase Auth when keys configured; Demo Mode quick enter otherwise) -->
-    <div id="admin-login-view" class="hidden max-w-md mx-auto px-4 py-14">
-      <div class="bg-white rounded-3xl p-8 border border-pista shadow-sm">
-        <div class="w-12 h-12 rounded-2xl bg-lotus text-white flex items-center justify-center mb-4">
-          <i data-lucide="lock" class="w-6 h-6"></i>
-        </div>
-        <h3 class="font-serif text-2xl font-semibold text-forest">Admin Sign In</h3>
-        <p id="login-subtitle" class="text-sm text-forestMuted mt-1 mb-6">
-          Sign in with your Supabase Auth email &amp; password to manage recipes, drafts, and photos.
-        </p>
-
-        <form id="admin-login-form" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Email</label>
-            <input type="email" id="login-email" required placeholder="shivani@example.com"
-                   class="w-full px-4 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none focus:ring-2 focus:ring-lotus/30" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Password</label>
-            <input type="password" id="login-password" required placeholder="••••••••"
-                   class="w-full px-4 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none focus:ring-2 focus:ring-lotus/30" />
-          </div>
-          <p id="login-error" class="hidden text-xs text-red-700 bg-blushSoft px-3 py-2 rounded-lg border border-blush"></p>
-          <button type="submit" class="w-full py-3 rounded-full bg-lotus text-white text-sm font-semibold hover:bg-lotusDark transition shadow-sm">
+      <!-- Auth Card -->
+      <div id="adminAuthCard" class="max-w-md mx-auto bg-white rounded-2xl border border-forest/10 p-6 space-y-4">
+        <h3 class="font-editorial text-2xl font-semibold">Admin Sign In</h3>
+        <p class="text-sm text-forest/70">Sign in with your Supabase Auth email & password to manage recipes, drafts, and photos.</p>
+        <form id="loginForm" class="space-y-3">
+          <input id="loginEmail" type="email" required placeholder="Email"
+            class="w-full rounded-xl border border-forest/20 px-3.5 py-2.5 text-sm" />
+          <input id="loginPassword" type="password" required placeholder="Password"
+            class="w-full rounded-xl border border-forest/20 px-3.5 py-2.5 text-sm" />
+          <p id="authError" class="text-xs text-red-700 hidden"></p>
+          <button type="submit" class="w-full rounded-xl bg-forest text-ivory py-2.5 text-sm font-medium hover:opacity-95">
             Sign In to Studio
           </button>
         </form>
 
-        <div id="demo-enter-wrap" class="hidden mt-5 pt-5 border-t border-borderSoft text-center">
-          <p class="text-xs text-forestMuted mb-3">No Supabase keys configured yet — preview Admin Portal using localStorage:</p>
-          <button id="demo-enter-admin-btn" type="button"
-                  class="w-full py-2.5 rounded-full bg-pista text-forest text-sm font-semibold hover:bg-lotus hover:text-white transition">
+        <div id="demoFallbackBox" class="pt-4 border-t border-forest/10 space-y-2">
+          <p class="text-xs text-forest/70">
+            If Supabase Auth isn't ready yet or your publishable key is rejected by the client, preview locally:
+          </p>
+          <button id="enterDemoAdminBtn" type="button"
+            class="w-full rounded-xl bg-pista text-forest py-2 text-xs font-semibold hover:opacity-90">
             Demo Mode — Enter Admin
           </button>
         </div>
       </div>
+
+      <!-- Studio Dashboard -->
+      <div id="adminDashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-forest/10 p-4">
+            <div class="text-xs text-forest/60">Total Recipes</div>
+            <div id="statTotal" class="text-2xl font-semibold mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-forest/10 p-4">
+            <div class="text-xs text-forest/60">Published (Public)</div>
+            <div id="statPublished" class="text-2xl font-semibold mt-1 text-lotus">0</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-forest/10 p-4">
+            <div class="text-xs text-forest/60">Drafts (Hidden)</div>
+            <div id="statDrafts" class="text-2xl font-semibold mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button data-admin-filter="all" class="admin-filter-btn rounded-full bg-forest text-ivory px-4 py-1.5 text-xs font-medium">All</button>
+          <button data-admin-filter="published" class="admin-filter-btn rounded-full bg-white border border-forest/20 px-4 py-1.5 text-xs font-medium">Published</button>
+          <button data-admin-filter="drafts" class="admin-filter-btn rounded-full bg-white border border-forest/20 px-4 py-1.5 text-xs font-medium">Drafts</button>
+        </div>
+
+        <!-- Editor Form -->
+        <form id="recipeForm" class="hidden bg-white rounded-2xl border border-forest/10 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="recipeFormTitle" class="font-editorial text-2xl font-semibold">Add New Recipe</h3>
+            <button type="button" id="cancelRecipeFormBtn" class="text-xs text-forest/70 hover:underline">Cancel</button>
+          </div>
+          <input type="hidden" id="recipeId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input id="recipeTitle" required placeholder="Recipe Title *" class="rounded-xl border border-forest/20 px-3.5 py-2 text-sm" />
+            <select id="recipeCategory" class="rounded-xl border border-forest/20 px-3.5 py-2 text-sm bg-white">
+              <option>Desserts</option>
+              <option>Mains</option>
+              <option>Breakfast</option>
+              <option>Drinks</option>
+              <option>Vegan</option>
+              <option>Snacks</option>
+            </select>
+          </div>
+
+          <input id="recipeInstagram" placeholder="Instagram Reel / Post URL" class="w-full rounded-xl border border-forest/20 px-3.5 py-2 text-sm" />
+
+          <div class="grid grid-cols-3 gap-3">
+            <input id="recipePrep" type="number" min="0" value="15" placeholder="Prep (min)" class="rounded-xl border border-forest/20 px-3 py-2 text-sm" />
+            <input id="recipeCook" type="number" min="0" value="20" placeholder="Cook (min)" class="rounded-xl border border-forest/20 px-3 py-2 text-sm" />
+            <input id="recipeServings" type="number" min="1" value="4" placeholder="Servings" class="rounded-xl border border-forest/20 px-3 py-2 text-sm" />
+          </div>
+
+          <textarea id="recipeDesc" rows="2" placeholder="Short Editorial Description *" class="w-full rounded-xl border border-forest/20 px-3.5 py-2 text-sm"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <input id="recipeImageUrl" placeholder="Recipe Photo URL" class="rounded-xl border border-forest/20 px-3.5 py-2 text-sm" />
+            <label class="text-xs text-forest/70">
+              Upload Photo (Auto-compressed)
+              <input id="recipePhotoFile" type="file" accept="image/*" class="mt-1 block w-full text-xs" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-6 text-sm">
+            <label class="flex items-center gap-2">
+              <input id="recipeFeatured" type="checkbox" class="rounded" />
+              Featured Hero Recipe
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="recipePublished" type="checkbox" checked class="rounded" />
+              Published (visible to public)
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Ingredients (one per line)</label>
+              <textarea id="recipeIngredients" rows="5" class="w-full rounded-xl border border-forest/20 p-3 text-sm"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Step-by-Step Instructions (one per line)</label>
+              <textarea id="recipeSteps" rows="5" class="w-full rounded-xl border border-forest/20 p-3 text-sm"></textarea>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" id="cancelRecipeFormBtn2" class="rounded-xl border border-forest/20 px-4 py-2 text-sm">Cancel</button>
+            <button type="submit" class="rounded-xl bg-lotus text-white px-5 py-2 text-sm font-medium">Save Recipe</button>
+          </div>
+        </form>
+
+        <!-- Admin Table -->
+        <div class="overflow-x-auto bg-white rounded-2xl border border-forest/10">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-forest/10 text-xs uppercase text-forest/60">
+              <tr>
+                <th class="py-3 px-4">Recipe</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Featured</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-forest/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Footer with Hidden Admin Link -->
+  <footer class="border-t border-forest/10 bg-white/60 py-6 mt-12">
+    <div class="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4 text-xs text-forest/70">
+      <p>Shivani Chronicles — Crafted with seasonal ingredients & warm kitchen notes.</p>
+      <div class="flex items-center gap-4">
+        <a href="https://instagram.com/shivanichronicles" target="_blank" rel="noopener" class="hover:underline">Instagram</a>
+        <a href="#admin" id="footerAdminLink" class="opacity-60 hover:opacity-100 hover:underline">Admin</a>
+      </div>
     </div>
+  </footer>
 
-    <!-- Admin Dashboard -->
-    <div id="admin-dashboard-content" class="hidden max-w-7xl mx-auto px-4 sm:px-8 py-8">
-      <!-- Demo Banner -->
-      <div id="admin-demo-banner" class="hidden mb-6 bg-blushSoft border border-blush rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p class="text-xs sm:text-sm text-forest">
-          <strong>Demo Mode (localStorage):</strong> Add your <code class="px-1.5 py-0.5 rounded bg-white border border-borderSoft text-[11px]">SUPABASE_URL</code> and <code class="px-1.5 py-0.5 rounded bg-white border border-borderSoft text-[11px]">SUPABASE_ANON_KEY</code> at the top of the script to go live with Postgres, Auth &amp; Photo Storage.
-        </p>
-        <button id="banner-open-sql-btn" type="button"
-                class="shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-lotus text-xs font-semibold text-forest hover:bg-lotus hover:text-white transition">
-          View Setup SQL
-        </button>
+  <!-- SQL Setup Modal -->
+  <div id="sqlModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-editorial text-2xl font-semibold">Supabase Database Setup SQL</h3>
+        <button id="closeSqlModalBtn" class="text-sm text-forest/70 hover:underline">Close</button>
       </div>
-
-      <!-- LIST VIEW -->
-      <div id="admin-list-view">
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div class="bg-white rounded-2xl p-5 border border-borderSoft shadow-sm">
-            <p class="text-xs uppercase tracking-wider font-semibold text-forestMuted">Total Recipes</p>
-            <p id="stat-total" class="font-serif text-3xl font-bold text-forest mt-1">0</p>
-          </div>
-          <div class="bg-pistaSoft rounded-2xl p-5 border border-pista shadow-sm">
-            <p class="text-xs uppercase tracking-wider font-semibold text-forest">Published (Public)</p>
-            <p id="stat-published" class="font-serif text-3xl font-bold text-forest mt-1">0</p>
-          </div>
-          <div class="bg-blushSoft rounded-2xl p-5 border border-blush shadow-sm">
-            <p class="text-xs uppercase tracking-wider font-semibold text-forest">Drafts (Hidden)</p>
-            <p id="stat-drafts" class="font-serif text-3xl font-bold text-forest mt-1">0</p>
-          </div>
-        </div>
-
-        <!-- Filter Tabs: All | Published | Drafts -->
-        <div class="flex items-center gap-2 mb-4">
-          <button type="button" data-admin-tab="all" class="admin-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-lotus text-white transition">All</button>
-          <button type="button" data-admin-tab="published" class="admin-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-borderSoft text-forest hover:bg-pistaSoft transition">Published</button>
-          <button type="button" data-admin-tab="drafts" class="admin-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white border border-borderSoft text-forest hover:bg-blushSoft transition">Drafts</button>
-        </div>
-
-        <!-- Table -->
-        <div class="bg-white rounded-3xl border border-borderSoft shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
-              <thead class="bg-ivory text-forestMuted text-xs uppercase tracking-wider border-b border-borderSoft">
-                <tr>
-                  <th class="px-6 py-3.5 font-semibold">Recipe</th>
-                  <th class="px-6 py-3.5 font-semibold">Category</th>
-                  <th class="px-6 py-3.5 font-semibold">Status</th>
-                  <th class="px-6 py-3.5 font-semibold text-center">Featured</th>
-                  <th class="px-6 py-3.5 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="admin-recipes-tbody" class="divide-y divide-borderSoft text-sm"></tbody>
-            </table>
-          </div>
-          <div id="admin-empty-tab" class="hidden py-12 text-center text-sm text-forestMuted">
-            No recipes in this tab yet.
-          </div>
-        </div>
-      </div>
-
-      <!-- ADD / EDIT FORM VIEW -->
-      <div id="admin-form-view" class="hidden max-w-4xl mx-auto">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-pista shadow-sm">
-          <div class="flex items-center justify-between mb-6">
-            <h3 id="admin-form-title" class="font-serif text-2xl font-semibold text-forest">Add New Recipe</h3>
-            <button id="admin-cancel-form-btn" type="button" class="text-sm font-semibold text-forestMuted hover:text-forest">Cancel</button>
-          </div>
-
-          <form id="recipe-form" class="space-y-6">
-            <input type="hidden" id="form-recipe-id" />
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="md:col-span-2">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Recipe Title *</label>
-                <input id="form-title" type="text" required placeholder="e.g., Pistachio & Rosewater Cardamom Cake"
-                       class="w-full px-4 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none focus:ring-2 focus:ring-lotus/30" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Category *</label>
-                <select id="form-category" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none focus:ring-2 focus:ring-lotus/30">
-                  <option value="Desserts">Desserts</option>
-                  <option value="Mains">Mains</option>
-                  <option value="Breakfast">Breakfast</option>
-                  <option value="Drinks">Drinks</option>
-                  <option value="Vegan">Vegan</option>
-                  <option value="Snacks">Snacks</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Instagram Reel / Post URL</label>
-                <input id="form-instagram" type="url" placeholder="https://instagram.com/reel/..."
-                       class="w-full px-4 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none focus:ring-2 focus:ring-lotus/30" />
-              </div>
-
-              <div class="grid grid-cols-3 gap-3 md:col-span-2">
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Prep (min)</label>
-                  <input id="form-prep" type="number" min="0" value="15"
-                         class="w-full px-3 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Cook (min)</label>
-                  <input id="form-cook" type="number" min="0" value="25"
-                         class="w-full px-3 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none" />
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Servings</label>
-                  <input id="form-servings" type="number" min="1" value="4"
-                         class="w-full px-3 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none" />
-                </div>
-              </div>
-
-              <div class="md:col-span-2">
-                <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted mb-1.5">Short Editorial Description *</label>
-                <textarea id="form-description" rows="2" required placeholder="A fragrant, comforting dish inspired by..."
-                          class="w-full px-4 py-2.5 rounded-xl border border-borderSoft bg-ivory focus:bg-white outline-none focus:ring-2 focus:ring-lotus/30"></textarea>
-              </div>
-
-              <!-- Image URL + File Upload (auto-compressed) -->
-              <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center bg-ivory p-4 rounded-2xl border border-borderSoft">
-                <div class="sm:col-span-2 space-y-2">
-                  <label class="block text-xs font-semibold uppercase tracking-wider text-forestMuted">Recipe Photo URL</label>
-                  <input id="form-image" type="text" placeholder="https://images.unsplash.com/..."
-                         class="w-full px-4 py-2 rounded-xl border border-borderSoft bg-white text-sm outline-none focus:ring-2 focus:ring-lotus/30" />
-                  <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-pistaSoft border border-pista text-xs font-semibold text-forest cursor-pointer hover:bg-pista transition">
-                    <i data-lucide="upload" class="w-4 h-4"></i> Upload Photo (Auto-compressed)
-                    <input id="form-image-file" type="file" accept="image/*" class="hidden" />
-                  </label>
-                </div>
-                <img id="form-image-preview" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80"
-                     alt="Preview" class="w-full h-28 object-cover rounded-xl border border-pista" />
-              </div>
-
-              <!-- Featured & Published Toggles -->
-              <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="flex items-center gap-3 bg-blushSoft/70 px-4 py-3 rounded-xl border border-blush cursor-pointer">
-                  <input type="checkbox" id="form-featured" class="w-5 h-5 accent-lotus rounded" />
-                  <span class="text-sm font-semibold text-forest">Featured Hero Recipe</span>
-                </label>
-                <label class="flex items-center gap-3 bg-pistaSoft/70 px-4 py-3 rounded-xl border border-pista cursor-pointer">
-                  <input type="checkbox" id="form-published" checked class="w-5 h-5 accent-lotus rounded" />
-                  <span class="text-sm font-semibold text-forest">Published (visible to public)</span>
-                </label>
-              </div>
-            </div>
-
-            <!-- Dynamic Ingredients -->
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-semibold uppercase tracking-wider text-forestMuted">Ingredients</label>
-                <button id="add-ingredient-row-btn" type="button" class="text-xs font-semibold text-lotus hover:text-lotusDark inline-flex items-center gap-1">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Ingredient
-                </button>
-              </div>
-              <div id="form-ingredients-list" class="space-y-2"></div>
-            </div>
-
-            <!-- Dynamic Steps -->
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-semibold uppercase tracking-wider text-forestMuted">Step-by-Step Instructions</label>
-                <button id="add-step-row-btn" type="button" class="text-xs font-semibold text-lotus hover:text-lotusDark inline-flex items-center gap-1">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Step
-                </button>
-              </div>
-              <div id="form-steps-list" class="space-y-2"></div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-borderSoft">
-              <button id="admin-cancel-form-bottom" type="button" class="px-5 py-2.5 rounded-full border border-borderSoft text-sm font-semibold text-forest hover:bg-ivory">
-                Cancel
-              </button>
-              <button type="submit" class="px-6 py-2.5 rounded-full bg-lotus text-white text-sm font-semibold hover:bg-lotusDark transition shadow-sm">
-                Save Recipe
-              </button>
-            </div>
-          </form>
-        </div>
+      <p class="text-xs text-forest/70">Run in Supabase SQL Editor, then create a public Storage bucket named <strong>recipe-images</strong>.</p>
+      <pre id="sqlCodeBlock" class="bg-ivory border border-forest/15 rounded-xl p-4 text-xs overflow-x-auto whitespace-pre-wrap"></pre>
+      <div class="flex justify-end">
+        <button id="copySqlBtn" class="rounded-xl bg-forest text-ivory px-4 py-2 text-xs font-medium">Copy SQL</button>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SUPABASE DB SETUP SQL MODAL                               -->
-  <!-- ========================================================= -->
-  <div id="sql-setup-modal" class="hidden fixed inset-0 z-[85] bg-forest/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-pista overflow-hidden">
-      <div class="px-6 py-4 bg-pistaSoft border-b border-pista flex items-center justify-between">
-        <div>
-          <h3 class="font-serif text-xl font-semibold text-forest">Supabase Database Setup SQL</h3>
-          <p class="text-xs text-forestMuted">Run in Supabase SQL Editor, then create a public Storage bucket named <strong>recipe-images</strong>.</p>
-        </div>
-        <button id="close-sql-modal-btn" type="button" class="p-2 rounded-full hover:bg-white text-forest">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <div class="p-6 overflow-y-auto">
-        <pre id="supabase-sql-code" class="bg-forest text-pista text-xs p-4 rounded-2xl overflow-x-auto leading-relaxed font-mono select-all">-- 1. Create recipes table
+  <script>
+    const SUPABASE_URL = "https://nwznxdhnfqiwvprqbziy.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy";
+
+    const DEMO_STORAGE_KEY = "shivani_recipes_demo_v1";
+    const DEMO_ADMIN_KEY = "shivani_demo_admin_active";
+    const BOOKMARKS_KEY = "shivani_bookmarks_v1";
+
+    const CATEGORIES = ["All", "Desserts", "Mains", "Breakfast", "Drinks", "Vegan", "Snacks"];
+
+    const SAMPLE_RECIPES = [
+      {
+        id: "rose-pistachio-kulfi",
+        title: "Rose & Pistachio Kulfi",
+        description: "Slow-simmered milk ice cream perfumed with damask rosewater and crushed green pistachios.",
+        category: "Desserts",
+        prep_time: 15,
+        cook_time: 45,
+        servings: 6,
+        image_url: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80",
+        instagram_url: "",
+        ingredients: ["1.5 L whole milk", "1/3 cup sugar", "1/2 tsp cardamom", "1 tbsp rosewater", "1/4 cup pistachios"],
+        steps: ["Simmer milk until reduced by half.", "Stir in sugar and cardamom.", "Cool, add rosewater, and freeze in molds."],
+        is_featured: true,
+        is_published: true,
+        created_at: new Date().toISOString()
+      }
+    ];
+
+    const SETUP_SQL = `-- 1. Create recipes table
 create table if not exists public.recipes (
   id text primary key,
   title text not null,
@@ -564,12 +328,10 @@ create table if not exists public.recipes (
 -- 2. Enable Row Level Security (RLS)
 alter table public.recipes enable row level security;
 
--- Public visitors can ONLY read published recipes
 create policy "Public read published recipes"
   on public.recipes for select
   using (is_published = true);
 
--- Authenticated Admin can do everything (read drafts, create, edit, delete)
 create policy "Admin full access recipes"
   on public.recipes for all
   using (auth.role() = 'authenticated')
@@ -586,1258 +348,430 @@ create policy "Admin upload recipe images"
 
 create policy "Admin delete recipe images"
   on storage.objects for delete
-  using (bucket_id = 'recipe-images' and auth.role() = 'authenticated');</pre>
-      </div>
-      <div class="px-6 py-4 bg-ivory border-t border-borderSoft flex justify-end">
-        <button id="copy-sql-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-lotus text-white text-sm font-semibold hover:bg-lotusDark transition">
-          <i data-lucide="copy" class="w-4 h-4"></i> Copy SQL
-        </button>
-      </div>
-    </div>
-  </div>
+  using (bucket_id = 'recipe-images' and auth.role() = 'authenticated');`;
 
-  <!-- ========================================================= -->
-  <!-- CUSTOM DELETE CONFIRM MODAL                               -->
-  <!-- ========================================================= -->
-  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-[90] bg-forest/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-blush shadow-2xl text-center">
-      <div class="w-12 h-12 rounded-2xl bg-blushSoft text-forest mx-auto mb-4 flex items-center justify-center">
-        <i data-lucide="trash-2" class="w-6 h-6"></i>
-      </div>
-      <h3 class="font-serif text-xl font-semibold text-forest">Delete Recipe?</h3>
-      <p class="text-sm text-forestMuted mt-1 mb-6">This action cannot be undone. You can unpublish it as a Draft instead.</p>
-      <div class="flex items-center gap-3">
-        <button id="cancel-delete-btn" type="button" class="flex-1 py-2.5 rounded-full border border-borderSoft text-sm font-semibold text-forest hover:bg-ivory">Cancel</button>
-        <button id="confirm-delete-btn" type="button" class="flex-1 py-2.5 rounded-full bg-forest text-white text-sm font-semibold hover:opacity-90">Delete</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 no-print"></div>
-
-  <!-- ========================================================= -->
-  <!-- APPLICATION SCRIPT (Standard script, zero top-level await)-->
-  <!-- ========================================================= -->
-  <script>
-    // ---------------------------------------------------------
-    // 1. SUPABASE CONFIGURATION (Paste your keys to go live)
-    // ---------------------------------------------------------
-    const SUPABASE_URL = "";
-    const SUPABASE_ANON_KEY = "";
-
-    const STORAGE_KEY = "shivanichronicles_recipes_v2";
-    const SAVED_KEY = "shivanichronicles_saved_v2";
-
-    // Safely initialize Supabase client only if CDN loaded AND keys are non-empty
-    let supabaseClient = null;
-    const supabaseConfigured = Boolean(
-      SUPABASE_URL.trim() &&
-      SUPABASE_ANON_KEY.trim() &&
-      typeof window !== "undefined" &&
-      window.supabase &&
-      typeof window.supabase.createClient === "function"
-    );
-
-    if (supabaseConfigured) {
-      try {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_ANON_KEY.trim());
-      } catch (err) {
-        console.warn("Supabase initialization failed, falling back to Demo Mode:", err);
-        supabaseClient = null;
-      }
-    }
-
-    // ---------------------------------------------------------
-    // 2. PRE-POPULATED SAMPLE RECIPES (5 Editorial Recipes)
-    // ---------------------------------------------------------
-    const SEED_RECIPES = [
-      {
-        id: "pistachio-rose-cardamom-cake",
-        title: "Pistachio, Rosewater & Cardamom Tea Cake",
-        description: "A tender, jewel-toned loaf scented with freshly ground green cardamom, floral rosewater glaze, and crushed Iranian pistachios.",
-        category: "Desserts",
-        prep_time: 15,
-        cook_time: 40,
-        servings: 8,
-        image_url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1200&q=80",
-        instagram_url: "https://instagram.com/shivanichronicles",
-        is_featured: true,
-        is_published: true,
-        created_at: "2026-12-20T10:00:00Z",
-        ingredients: [
-          { qty: "1.5", unit: "cups", item: "all-purpose flour" },
-          { qty: "0.75", unit: "cup", item: "raw shelled pistachios, finely ground" },
-          { qty: "1", unit: "tsp", item: "freshly ground green cardamom" },
-          { qty: "0.75", unit: "cup", item: "granulated sugar" },
-          { qty: "0.5", unit: "cup", item: "melted unsalted butter" },
-          { qty: "2", unit: "tsp", item: "pure rosewater" },
-          { qty: "2", unit: "tbsp", item: "dried edible rose petals (for garnish)" }
-        ],
-        steps: [
-          { text: "Preheat your oven to 350°F (175°C). Grease a 9x5-inch loaf pan and line with parchment paper.", timerMinutes: 0 },
-          { text: "Whisk together the flour, ground pistachios, cardamom, baking powder, and a pinch of salt in a large bowl.", timerMinutes: 0 },
-          { text: "In a separate bowl, whisk melted butter, sugar, yogurt, and rosewater until silky. Fold dry ingredients into wet until just combined.", timerMinutes: 0 },
-          { text: "Bake for 38–42 minutes until a toothpick inserted in the center comes out clean.", timerMinutes: 40 },
-          { text: "Cool completely, drizzle with rosewater icing, and scatter with crushed pistachios and dried rose petals.", timerMinutes: 10 }
-        ]
-      },
-      {
-        id: "garden-basil-pesto-burrata",
-        title: "Garden Basil Pesto & Burrata Flatbread",
-        description: "Blistered sourdough flatbread layered with vibrant homemade basil pesto, creamy torn burrata, sweet roasted tomatoes, and lemon zest.",
-        category: "Mains",
-        prep_time: 10,
-        cook_time: 12,
-        servings: 4,
-        image_url: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1000&q=80",
-        instagram_url: "https://instagram.com/shivanichronicles",
-        is_featured: false,
-        is_published: true,
-        created_at: "2026-12-18T10:00:00Z",
-        ingredients: [
-          { qty: "2", unit: "pcs", item: "artisan sourdough flatbreads" },
-          { qty: "0.5", unit: "cup", item: "fresh basil pesto" },
-          { qty: "1", unit: "ball", item: "fresh burrata cheese, room temp" },
-          { qty: "1", unit: "cup", item: "cherry tomatoes, halved" },
-          { qty: "2", unit: "tbsp", item: "toasted pine nuts" }
-        ],
-        steps: [
-          { text: "Preheat oven to 425°F (220°C) with a baking sheet inside.", timerMinutes: 0 },
-          { text: "Spread a generous layer of basil pesto over each flatbread and scatter with cherry tomatoes.", timerMinutes: 0 },
-          { text: "Bake for 10–12 minutes until edges are golden and crisp.", timerMinutes: 12 },
-          { text: "Tear fresh burrata over the warm flatbread, finish with toasted pine nuts and cracked black pepper.", timerMinutes: 0 }
-        ]
-      },
-      {
-        id: "iced-matcha-rose-cloud-latte",
-        title: "Creamy Iced Matcha & Rose Cloud Latte",
-        description: "Ceremonial-grade matcha poured over chilled oat milk and topped with a delicate blush rosewater vanilla cold foam.",
-        category: "Drinks",
-        prep_time: 5,
-        cook_time: 0,
-        servings: 2,
-        image_url: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=1000&q=80",
-        instagram_url: "https://instagram.com/shivanichronicles",
-        is_featured: false,
-        is_published: true,
-        created_at: "2026-12-15T10:00:00Z",
-        ingredients: [
-          { qty: "2", unit: "tsp", item: "ceremonial grade matcha powder" },
-          { qty: "4", unit: "tbsp", item: "warm water (not boiling)" },
-          { qty: "2", unit: "cups", item: "chilled oat milk" },
-          { qty: "0.25", unit: "cup", item: "whipping cream or barista oat cream" },
-          { qty: "1", unit: "tsp", item: "rose syrup" }
-        ],
-        steps: [
-          { text: "Sift matcha into a bowl, add warm water, and whisk vigorously in a zig-zag motion until frothy.", timerMinutes: 1 },
-          { text: "Froth the cream with rose syrup until thick and pourable.", timerMinutes: 0 },
-          { text: "Fill two glasses with ice, pour in oat milk, layer the matcha slowly on top, and spoon over the rose cloud foam.", timerMinutes: 0 }
-        ]
-      },
-      {
-        id: "whipped-avocado-pistachio-toast",
-        title: "Whipped Avocado & Pistachio Dukkah Sourdough",
-        description: "Silky lemon-whipped avocado on thick-cut toasted sourdough, crowned with crunchy homemade pistachio-fennel dukkah and flaky sea salt.",
-        category: "Breakfast",
-        prep_time: 10,
-        cook_time: 4,
-        servings: 2,
-        image_url: "https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?auto=format&fit=crop&w=1000&q=80",
-        instagram_url: "https://instagram.com/shivanichronicles",
-        is_featured: false,
-        is_published: true,
-        created_at: "2026-12-12T10:00:00Z",
-        ingredients: [
-          { qty: "2", unit: "slices", item: "thick-cut sourdough bread" },
-          { qty: "1", unit: "large", item: "ripe avocado" },
-          { qty: "1", unit: "tbsp", item: "fresh lemon juice" },
-          { qty: "2", unit: "tbsp", item: "crushed pistachios" },
-          { qty: "1", unit: "tsp", item: "toasted sesame & fennel seeds" }
-        ],
-        steps: [
-          { text: "Toast sourdough slices until deeply golden and crisp.", timerMinutes: 4 },
-          { text: "Mash avocado with lemon juice, olive oil, and flaky salt until airy and whipped.", timerMinutes: 0 },
-          { text: "Swirl avocado generously onto toast and finish with pistachio dukkah and chili flakes.", timerMinutes: 0 }
-        ]
-      },
-      {
-        id: "green-goddess-chickpea-bowl",
-        title: "Green Goddess Crispy Chickpea Bowl",
-        description: "Warm cumin-roasted chickpeas tossed with crisp cucumber ribbons, herbs, baby greens, and a velvety tahini-herb green goddess dressing.",
-        category: "Vegan",
-        prep_time: 12,
-        cook_time: 20,
-        servings: 3,
-        image_url: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80",
-        instagram_url: "https://instagram.com/shivanichronicles",
-        is_featured: false,
-        is_published: true,
-        created_at: "2026-12-10T10:00:00Z",
-        ingredients: [
-          { qty: "1", unit: "can", item: "chickpeas, rinsed and patted dry" },
-          { qty: "1", unit: "tbsp", item: "olive oil" },
-          { qty: "1", unit: "tsp", item: "ground cumin" },
-          { qty: "4", unit: "cups", item: "mixed baby greens" },
-          { qty: "0.5", unit: "cup", item: "tahini green goddess dressing" }
-        ],
-        steps: [
-          { text: "Toss dried chickpeas with olive oil, cumin, and salt. Roast at 400°F (200°C) for 20 minutes until crisp.", timerMinutes: 20 },
-          { text: "Arrange greens, shaved cucumber, and herbs in wide shallow bowls.", timerMinutes: 0 },
-          { text: "Top with warm crispy chickpeas and drizzle generously with green goddess dressing.", timerMinutes: 0 }
-        ]
-      }
-    ];
-
-    // ---------------------------------------------------------
-    // 3. STATE & HELPERS
-    // ---------------------------------------------------------
+    let sb = null;
+    let usingSupabase = false;
+    let supabaseUser = null;
+    let demoAdminActive = sessionStorage.getItem(DEMO_ADMIN_KEY) === "1";
     let recipes = [];
-    let savedIds = new Set();
-    let activeCategory = "All";
+    let selectedCategory = "All";
     let searchQuery = "";
-    let showOnlySaved = false;
-    let adminTab = "all"; // 'all' | 'published' | 'drafts'
-    let adminSession = null;
-    let demoAdminUnlocked = false;
-    let currentDetailRecipe = null;
-    let currentServingsMult = 1;
-    let cookMode = false;
-    let pendingDeleteId = null;
+    let showBookmarksOnly = false;
+    let adminFilter = "all";
+    let bookmarks = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]");
 
-    let timerInterval = null;
-    let timerSecondsLeft = 0;
-    let timerPaused = false;
-
-    function safeIcons() {
+    function initSupabase() {
       try {
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-          window.lucide.createIcons();
+        if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.startsWith("eyJ")) {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          usingSupabase = true;
+        } else if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+          // Attempt client creation; if rejected by SDK/RLS, UI still provides Demo Mode fallback
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          usingSupabase = true;
         }
-      } catch (e) { /* ignore icon errors */ }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function totalTime(r) {
-      return (Number(r.prep_time) || 0) + (Number(r.cook_time) || 0);
-    }
-
-    function formatQty(qtyStr, mult) {
-      const n = parseFloat(qtyStr);
-      if (isNaN(n)) return qtyStr || "";
-      const scaled = n * mult;
-      return Number.isInteger(scaled) ? String(scaled) : scaled.toFixed(2).replace(/\.?0+$/, "");
-    }
-
-    function showToast(msg, type) {
-      const wrap = document.getElementById("toast-container");
-      const el = document.createElement("div");
-      const isInfo = type === "info";
-      el.className = "px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-semibold transition-all " +
-        (isInfo ? "bg-white text-forest border-blush" : "bg-forest text-ivory border-pista/40");
-      el.textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        setTimeout(() => el.remove(), 250);
-      }, 2800);
-    }
-
-    function getSavedFromStorage() {
-      try {
-        const raw = localStorage.getItem(SAVED_KEY);
-        return raw ? new Set(JSON.parse(raw)) : new Set();
-      } catch (e) {
-        return new Set();
+      } catch (err) {
+        console.warn("Supabase client fallback to Demo Mode:", err);
+        usingSupabase = false;
       }
+      document.getElementById("envBadge").textContent = usingSupabase ? "Supabase" : "Demo Mode";
     }
 
-    function saveBookmarks() {
-      try {
-        localStorage.setItem(SAVED_KEY, JSON.stringify(Array.from(savedIds)));
-      } catch (e) { /* ignore */ }
-      const badge = document.getElementById("saved-count-badge");
-      if (badge) {
-        badge.textContent = String(savedIds.size);
-        badge.classList.toggle("hidden", savedIds.size === 0);
+    function loadDemoRecipes() {
+      const raw = localStorage.getItem(DEMO_STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(SAMPLE_RECIPES));
+        return [...SAMPLE_RECIPES];
       }
+      try { return JSON.parse(raw); } catch { return [...SAMPLE_RECIPES]; }
     }
 
-    // ---------------------------------------------------------
-    // 4. DATA LAYER (Supabase + Safe localStorage Fallback)
-    // ---------------------------------------------------------
-    async function loadRecipes() {
-      const statusEl = document.getElementById("admin-sync-status");
-      const bannerEl = document.getElementById("admin-demo-banner");
-
-      if (supabaseClient) {
-        try {
-          let query = supabaseClient.from("recipes").select("*").order("created_at", { ascending: false });
-          if (!adminSession) {
-            query = query.eq("is_published", true);
-          }
-          const { data, error } = await query;
-          if (!error && Array.isArray(data)) {
-            recipes = data;
-            if (statusEl) statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-lotus inline-block"></span> Supabase Live';
-            if (bannerEl) bannerEl.classList.add("hidden");
-            renderAll();
-            return;
-          }
-          console.warn("Supabase query error, falling back to localStorage:", error);
-        } catch (err) {
-          console.warn("Supabase unreachable, falling back to localStorage:", err);
-        }
-      }
-
-      // Demo Mode (localStorage)
-      if (statusEl) statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-pista inline-block"></span> Demo Mode (localStorage)';
-      if (bannerEl) bannerEl.classList.remove("hidden");
-
-      try {
-        const cached = localStorage.getItem(STORAGE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          recipes = Array.isArray(parsed) && parsed.length > 0 ? parsed : SEED_RECIPES.slice();
-        } else {
-          recipes = SEED_RECIPES.slice();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
-        }
-      } catch (e) {
-        recipes = SEED_RECIPES.slice();
-      }
-      renderAll();
+    function saveDemoRecipes(list) {
+      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(list));
     }
 
-    async function persistRecipe(recipe, silent) {
-      if (supabaseClient && adminSession) {
-        try {
-          const { error } = await supabaseClient.from("recipes").upsert(recipe);
-          if (error) {
-            showToast("Supabase error: " + error.message, "info");
-            return false;
-          }
-          await loadRecipes();
-          if (!silent) showToast('Saved "' + recipe.title + '"');
-          return true;
-        } catch (err) {
-          showToast("Network error saving recipe", "info");
-          return false;
-        }
-      }
-
-      const idx = recipes.findIndex((r) => r.id === recipe.id);
-      if (idx >= 0) recipes[idx] = recipe;
-      else recipes.unshift(recipe);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
-      } catch (e) { /* ignore quota errors */ }
-      renderAll();
-      if (!silent) showToast('Saved "' + recipe.title + '"');
-      return true;
-    }
-
-    async function removeRecipe(id) {
-      if (supabaseClient && adminSession) {
-        try {
-          const { error } = await supabaseClient.from("recipes").delete().eq("id", id);
-          if (error) {
-            showToast("Delete error: " + error.message, "info");
-            return;
-          }
-          await loadRecipes();
-          showToast("Recipe deleted", "info");
-          return;
-        } catch (err) {
-          showToast("Network error deleting recipe", "info");
+    async function fetchRecipes() {
+      const isAdminRoute = window.location.hash === "#admin";
+      if (usingSupabase && sb) {
+        const query = sb.from("recipes").select("*").order("created_at", { ascending: false });
+        const { data, error } = isAdminRoute && supabaseUser
+          ? await query
+          : await query.eq("is_published", true);
+        if (!error && Array.isArray(data)) {
+          recipes = data;
           return;
         }
       }
-
-      recipes = recipes.filter((r) => r.id !== id);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
-      } catch (e) { /* ignore */ }
-      renderAll();
-      showToast("Recipe deleted", "info");
+      recipes = loadDemoRecipes();
     }
 
-    function compressImageFile(file, maxWidth, quality) {
-      maxWidth = maxWidth || 1200;
-      quality = quality || 0.78;
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const scale = Math.min(1, maxWidth / img.width);
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob(
-              (blob) => {
-                if (!blob) return reject(new Error("Compression failed"));
-                resolve({ blob: blob, dataUrl: canvas.toDataURL("image/jpeg", quality) });
-              },
-              "image/jpeg",
-              quality
-            );
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    function isAuthenticatedAdmin() {
+      return Boolean(supabaseUser) || demoAdminActive;
     }
 
-    // ---------------------------------------------------------
-    // 5. PUBLIC RENDERING (ONLY is_published === true)
-    // ---------------------------------------------------------
-    function getPublishedRecipes() {
-      return recipes.filter((r) => r.is_published === true);
-    }
-
-    function renderAll() {
-      renderHero();
-      renderFilterChips();
-      renderRecipeGrid();
-      renderAdminStats();
-      renderAdminTable();
-      safeIcons();
-    }
-
-    function renderHero() {
-      const container = document.getElementById("hero-container");
-      if (!container) return;
-      const pub = getPublishedRecipes();
-      const featured = pub.find((r) => r.is_featured) || pub[0];
-
-      if (!featured) {
-        container.innerHTML =
-          '<div class="bg-white rounded-3xl p-10 text-center border border-pista">' +
-          '<h1 class="font-serif text-3xl font-semibold text-forest">Welcome to Shivani Chronicles</h1>' +
-          '<p class="text-forestMuted mt-2">New published recipes are coming soon.</p></div>';
-        return;
-      }
-
-      container.innerHTML =
-        '<div class="bg-white rounded-3xl overflow-hidden border border-pista shadow-sm grid grid-cols-1 lg:grid-cols-12">' +
-          '<div class="lg:col-span-7 relative min-h-[280px] sm:min-h-[380px] overflow-hidden">' +
-            '<img src="' + escapeHtml(featured.image_url) + '" alt="' + escapeHtml(featured.title) + '" ' +
-                 'class="w-full h-full object-cover hover:scale-105 transition duration-700" ' +
-                 'onerror="this.src=\'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80\'" />' +
-            '<span class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-blush text-forest text-xs font-bold uppercase tracking-wider shadow-sm">' +
-              'Featured Recipe' +
-            '</span>' +
-          '</div>' +
-          '<div class="lg:col-span-5 p-6 sm:p-10 flex flex-col justify-center bg-gradient-to-br from-white via-ivory to-pistaSoft/60">' +
-            '<div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lotus mb-3">' +
-              '<span>' + escapeHtml(featured.category) + '</span>' +
-              '<span>&bull;</span>' +
-              '<span>' + totalTime(featured) + ' min</span>' +
-            '</div>' +
-            '<h1 class="font-serif text-3xl sm:text-4xl font-semibold text-forest leading-tight">' +
-              escapeHtml(featured.title) +
-            '</h1>' +
-            '<p class="text-sm sm:text-base text-forestMuted mt-4 leading-relaxed">' +
-              escapeHtml(featured.description) +
-            '</p>' +
-            '<div class="mt-7 flex flex-wrap items-center gap-3">' +
-              '<button type="button" data-open-recipe="' + escapeHtml(featured.id) + '" ' +
-                      'class="px-6 py-3 rounded-full bg-lotus text-white text-sm font-semibold hover:bg-lotusDark transition shadow-sm inline-flex items-center gap-2">' +
-                'View Full Recipe <i data-lucide="arrow-right" class="w-4 h-4"></i>' +
-              '</button>' +
-              (featured.instagram_url
-                ? '<a href="' + escapeHtml(featured.instagram_url) + '" target="_blank" rel="noopener noreferrer" ' +
-                    'class="px-5 py-3 rounded-full border border-blush bg-blushSoft text-forest text-sm font-semibold hover:bg-blush transition inline-flex items-center gap-2">' +
-                    '<i data-lucide="instagram" class="w-4 h-4"></i> Watch Reel</a>'
-                : '') +
-            '</div>' +
-          '</div>' +
-        '</div>';
-
-      const openBtn = container.querySelector("[data-open-recipe]");
-      if (openBtn) {
-        openBtn.addEventListener("click", () => openRecipeDetail(openBtn.dataset.openRecipe));
-      }
-    }
-
-    function renderFilterChips() {
-      const wrap = document.getElementById("category-chips");
-      if (!wrap) return;
-      const categories = ["All", "Desserts", "Mains", "Breakfast", "Drinks", "Vegan", "Snacks"];
-      wrap.innerHTML = categories
-        .map((cat) => {
-          const active = activeCategory === cat && !showOnlySaved;
-          return '<button type="button" data-cat="' + cat + '" class="shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition ' +
-            (active ? "bg-lotus text-white shadow-sm" : "bg-pistaSoft text-forest hover:bg-pista") + '">' +
-            cat + '</button>';
-        })
-        .join("");
-
-      wrap.querySelectorAll("[data-cat]").forEach((btn) => {
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === selectedCategory;
+        return `<button data-cat="${cat}" class="cat-btn rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap ${
+          active ? "bg-forest text-ivory" : "bg-white border border-forest/15 text-forest hover:bg-pista/40"
+        }">${cat}</button>`;
+      }).join("");
+      bar.querySelectorAll(".cat-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          activeCategory = btn.dataset.cat;
-          showOnlySaved = false;
-          renderFilterChips();
-          renderRecipeGrid();
-          safeIcons();
+          selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderPublicFeed();
         });
       });
     }
 
-    function renderRecipeGrid() {
-      const grid = document.getElementById("recipes-grid");
-      const empty = document.getElementById("empty-state");
-      const countEl = document.getElementById("grid-count");
-      const heading = document.getElementById("grid-heading");
-      if (!grid || !empty) return;
-
-      const q = searchQuery.trim().toLowerCase();
-      const filtered = getPublishedRecipes().filter((r) => {
-        if (showOnlySaved && !savedIds.has(r.id)) return false;
-        if (activeCategory !== "All" && r.category !== activeCategory) return false;
-        if (!q) return true;
-        const inTitle = (r.title || "").toLowerCase().includes(q);
-        const inDesc = (r.description || "").toLowerCase().includes(q);
-        const inCat = (r.category || "").toLowerCase().includes(q);
-        const inIng = (r.ingredients || []).some((i) => (i.item || "").toLowerCase().includes(q));
-        return inTitle || inDesc || inCat || inIng;
+    function renderPublicFeed() {
+      const published = recipes.filter(r => r.is_published !== false);
+      const filtered = published.filter(r => {
+        const matchesCat = selectedCategory === "All" || r.category === selectedCategory;
+        const matchesBookmark = !showBookmarksOnly || bookmarks.includes(r.id);
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch = !q ||
+          (r.title || "").toLowerCase().includes(q) ||
+          (r.description || "").toLowerCase().includes(q) ||
+          (r.ingredients || []).join(" ").toLowerCase().includes(q);
+        return matchesCat && matchesBookmark && matchesSearch;
       });
 
-      if (heading) heading.textContent = showOnlySaved ? "Your Bookmarks" : (activeCategory === "All" ? "Latest Recipes" : activeCategory);
-      if (countEl) countEl.textContent = filtered.length + (filtered.length === 1 ? " recipe" : " recipes");
+      document.getElementById("recipeCountLabel").textContent = `${filtered.length} recipe${filtered.length === 1 ? "" : "s"}`;
+      document.getElementById("bookmarkCount").textContent = bookmarks.length;
 
-      if (filtered.length === 0) {
+      const grid = document.getElementById("recipeGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
         grid.innerHTML = "";
         empty.classList.remove("hidden");
         return;
       }
-
       empty.classList.add("hidden");
-      grid.innerHTML = filtered
-        .map((r) => {
-          const isSaved = savedIds.has(r.id);
-          return '<article class="bg-white rounded-3xl overflow-hidden border border-borderSoft shadow-sm hover:shadow-md hover:border-pista transition flex flex-col group">' +
-            '<div class="relative aspect-[4/3] overflow-hidden cursor-pointer" data-card-open="' + escapeHtml(r.id) + '">' +
-              '<img src="' + escapeHtml(r.image_url) + '" alt="' + escapeHtml(r.title) + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" ' +
-                   'onerror="this.src=\'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80\'" />' +
-              '<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur text-forest text-[11px] font-bold uppercase tracking-wider">' +
-                escapeHtml(r.category) +
-              '</span>' +
-              '<button type="button" data-card-save="' + escapeHtml(r.id) + '" ' +
-                      'class="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur text-lotus hover:bg-blush transition" title="Bookmark">' +
-                '<i data-lucide="heart" class="w-4 h-4 ' + (isSaved ? "fill-lotus" : "") + '"></i>' +
-              '</button>' +
-            '</div>' +
-            '<div class="p-5 flex-1 flex flex-col cursor-pointer" data-card-open="' + escapeHtml(r.id) + '">' +
-              '<h3 class="font-serif text-xl font-semibold text-forest leading-snug group-hover:text-lotus transition">' + escapeHtml(r.title) + '</h3>' +
-              '<p class="text-sm text-forestMuted mt-2 line-clamp-2 flex-1">' + escapeHtml(r.description) + '</p>' +
-              '<div class="mt-4 pt-4 border-t border-borderSoft flex items-center justify-between text-xs font-semibold text-forestMuted">' +
-                '<span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-lotus"></i> ' + totalTime(r) + ' min</span>' +
-                '<span class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-lotus"></i> ' + (r.servings || 2) + ' servings</span>' +
-              '</div>' +
-            '</div>' +
-          '</article>';
-        })
-        .join("");
 
-      grid.querySelectorAll("[data-card-open]").forEach((el) => {
-        el.addEventListener("click", () => openRecipeDetail(el.dataset.cardOpen));
-      });
-      grid.querySelectorAll("[data-card-save]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          toggleBookmark(btn.dataset.cardSave);
-        });
-      });
+      grid.innerHTML = filtered.map(r => `
+        <article class="bg-white rounded-2xl border border-forest/10 overflow-hidden flex flex-col hover:shadow-sm transition">
+          <div class="aspect-[4/3] bg-blush/40 overflow-hidden cursor-pointer" onclick="openRecipeDetail('${r.id}')">
+            ${r.image_url ? `<img src="${r.image_url}" alt="${r.title}" class="w-full h-full object-cover" />` : ""}
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between text-xs text-lotus font-medium mb-1">
+                <span>${r.category}</span>
+                <span>${(r.prep_time || 0) + (r.cook_time || 0)} min</span>
+              </div>
+              <h3 class="font-editorial text-2xl font-semibold cursor-pointer hover:text-lotus" onclick="openRecipeDetail('${r.id}')">${r.title}</h3>
+              <p class="text-sm text-forest/75 mt-1 line-clamp-2">${r.description || ""}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-forest/10">
+              <button onclick="openRecipeDetail('${r.id}')" class="text-xs font-semibold text-forest hover:underline">Read Recipe</button>
+              <button onclick="toggleBookmark('${r.id}')" class="text-xs ${bookmarks.includes(r.id) ? "text-lotus font-semibold" : "text-forest/60"}">
+                ${bookmarks.includes(r.id) ? "Saved" : "Save"}
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join("");
     }
 
-    function toggleBookmark(id) {
-      if (savedIds.has(id)) {
-        savedIds.delete(id);
-        showToast("Removed from bookmarks", "info");
-      } else {
-        savedIds.add(id);
-        showToast("Saved to bookmarks!");
-      }
-      saveBookmarks();
-      renderRecipeGrid();
-      updateDetailSaveBtn();
-      safeIcons();
-    }
+    window.toggleBookmark = function(id) {
+      if (bookmarks.includes(id)) bookmarks = bookmarks.filter(x => x !== id);
+      else bookmarks.push(id);
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+      renderPublicFeed();
+    };
 
-    // ---------------------------------------------------------
-    // 6. DETAILED RECIPE MODAL
-    // ---------------------------------------------------------
-    function openRecipeDetail(id) {
-      const r = recipes.find((x) => x.id === id);
+    window.openRecipeDetail = function(id) {
+      const r = recipes.find(item => item.id === id);
       if (!r) return;
-      currentDetailRecipe = r;
-      currentServingsMult = 1;
-      cookMode = false;
-      document.getElementById("recipe-detail-card").classList.remove("cook-mode-active");
-      document.getElementById("detail-cook-mode-btn").classList.remove("bg-lotus", "text-white");
-      renderRecipeDetailBody();
-      updateDetailSaveBtn();
-      document.getElementById("recipe-detail-modal").classList.remove("hidden");
-      document.body.classList.add("overflow-hidden");
-      window.location.hash = "recipe-" + encodeURIComponent(r.id);
-      safeIcons();
-    }
+      document.getElementById("publicView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("detailView").classList.remove("hidden");
 
-    function closeRecipeDetail() {
-      document.getElementById("recipe-detail-modal").classList.add("hidden");
-      document.body.classList.remove("overflow-hidden");
-      currentDetailRecipe = null;
-      if (window.location.hash.startsWith("#recipe-")) {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-    }
+      document.getElementById("detailContent").innerHTML = `
+        ${r.image_url ? `<img src="${r.image_url}" alt="${r.title}" class="w-full h-72 object-cover rounded-2xl mb-6" />` : ""}
+        <div class="text-xs uppercase tracking-widest text-lotus font-semibold">${r.category}</div>
+        <h1 class="font-editorial text-4xl font-semibold mt-1">${r.title}</h1>
+        <p class="text-forest/75 mt-2">${r.description || ""}</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <div>
+            <h3 class="font-editorial text-2xl font-semibold mb-2">Ingredients</h3>
+            <ul class="list-disc pl-5 space-y-1 text-sm">${(r.ingredients || []).map(i => `<li>${i}</li>`).join("")}</ul>
+          </div>
+          <div>
+            <h3 class="font-editorial text-2xl font-semibold mb-2">Steps</h3>
+            <ol class="list-decimal pl-5 space-y-2 text-sm">${(r.steps || []).map(s => `<li>${s}</li>`).join("")}</ol>
+          </div>
+        </div>
+      `;
+    };
 
-    function updateDetailSaveBtn() {
-      const btn = document.getElementById("detail-save-btn");
-      if (!btn || !currentDetailRecipe) return;
-      const saved = savedIds.has(currentDetailRecipe.id);
-      btn.innerHTML = '<i data-lucide="heart" class="w-4 h-4 ' + (saved ? "fill-lotus" : "") + '"></i>';
-    }
+    function renderAdmin() {
+      const authed = isAuthenticatedAdmin();
+      document.getElementById("adminAuthCard").classList.toggle("hidden", authed);
+      document.getElementById("adminDashboard").classList.toggle("hidden", !authed);
+      document.getElementById("newRecipeBtn").classList.toggle("hidden", !authed);
+      document.getElementById("signOutBtn").classList.toggle("hidden", !authed);
 
-    function renderRecipeDetailBody() {
-      const body = document.getElementById("recipe-detail-body");
-      const r = currentDetailRecipe;
-      if (!body || !r) return;
+      document.getElementById("modeStatusText").textContent = supabaseUser
+        ? `Signed in as ${supabaseUser.email} (Supabase)`
+        : demoAdminActive
+          ? "Demo Mode active (localStorage)"
+          : "Sign in to manage recipes";
 
-      const scaledServings = Math.max(1, Math.round((r.servings || 2) * currentServingsMult * 10) / 10);
+      if (!authed) return;
 
-      const ingHtml = (r.ingredients || [])
-        .map((ing, idx) =>
-          '<label class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-pistaSoft/60 cursor-pointer transition cook-ing-text">' +
-            '<input type="checkbox" class="mt-1 w-4 h-4 accent-lotus rounded shrink-0" />' +
-            '<span class="text-sm text-forest">' +
-              '<strong class="font-semibold">' + escapeHtml(formatQty(ing.qty, currentServingsMult)) + (ing.unit ? " " + escapeHtml(ing.unit) : "") + '</strong> ' +
-              escapeHtml(ing.item) +
-            '</span>' +
-          '</label>'
-        )
-        .join("");
-
-      const stepsHtml = (r.steps || [])
-        .map((st, idx) =>
-          '<li class="flex gap-4 p-4 rounded-2xl bg-white border border-borderSoft">' +
-            '<span class="w-8 h-8 rounded-full bg-lotus text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">' + (idx + 1) + '</span>' +
-            '<div class="flex-1">' +
-              '<p class="text-sm sm:text-base text-forest leading-relaxed cook-step-text">' + escapeHtml(st.text) + '</p>' +
-              (Number(st.timerMinutes) > 0
-                ? '<button type="button" data-start-timer="' + Number(st.timerMinutes) + '" data-timer-label="Step ' + (idx + 1) + '" ' +
-                    'class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pistaSoft border border-pista text-xs font-semibold text-forest hover:bg-pista transition no-print">' +
-                    '<i data-lucide="timer" class="w-3.5 h-3.5"></i> Start ' + Number(st.timerMinutes) + ' min timer</button>'
-                : '') +
-            '</div>' +
-          '</li>'
-        )
-        .join("");
-
-      body.innerHTML =
-        '<div class="rounded-3xl overflow-hidden border border-pista mb-6 aspect-[16/9]">' +
-          '<img src="' + escapeHtml(r.image_url) + '" alt="' + escapeHtml(r.title) + '" class="w-full h-full object-cover" ' +
-               'onerror="this.src=\'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80\'" />' +
-        '</div>' +
-        '<div class="flex flex-wrap items-center gap-2 mb-3">' +
-          '<span class="px-3 py-1 rounded-full bg-pistaSoft text-forest text-xs font-bold uppercase tracking-wider">' + escapeHtml(r.category) + '</span>' +
-          (r.instagram_url
-            ? '<a href="' + escapeHtml(r.instagram_url) + '" target="_blank" rel="noopener noreferrer" ' +
-                'class="px-3 py-1 rounded-full bg-blushSoft border border-blush text-forest text-xs font-semibold inline-flex items-center gap-1 hover:bg-blush transition no-print">' +
-                '<i data-lucide="instagram" class="w-3.5 h-3.5"></i> View on Instagram</a>'
-            : '') +
-        '</div>' +
-        '<h1 class="font-serif text-3xl sm:text-4xl font-semibold text-forest leading-tight">' + escapeHtml(r.title) + '</h1>' +
-        '<p class="text-forestMuted mt-3 text-sm sm:text-base leading-relaxed">' + escapeHtml(r.description) + '</p>' +
-
-        '<div class="grid grid-cols-3 gap-3 my-6 p-4 rounded-2xl bg-white border border-borderSoft text-center">' +
-          '<div><p class="text-[11px] uppercase tracking-wider text-forestMuted font-semibold">Prep</p><p class="font-serif text-xl font-semibold text-forest">' + (r.prep_time || 0) + 'm</p></div>' +
-          '<div class="border-x border-borderSoft"><p class="text-[11px] uppercase tracking-wider text-forestMuted font-semibold">Cook</p><p class="font-serif text-xl font-semibold text-forest">' + (r.cook_time || 0) + 'm</p></div>' +
-          '<div><p class="text-[11px] uppercase tracking-wider text-forestMuted font-semibold">Servings</p><p class="font-serif text-xl font-semibold text-forest">' + scaledServings + '</p></div>' +
-        '</div>' +
-
-        '<div class="grid grid-cols-1 md:grid-cols-12 gap-6">' +
-          '<div class="md:col-span-5 bg-white rounded-3xl p-5 border border-borderSoft h-fit">' +
-            '<div class="flex items-center justify-between mb-3">' +
-              '<h2 class="font-serif text-xl font-semibold text-forest">Ingredients</h2>' +
-              '<div class="flex items-center gap-1 no-print">' +
-                [0.5, 1, 2, 3].map((m) =>
-                  '<button type="button" data-mult="' + m + '" class="px-2 py-1 rounded-lg text-[11px] font-bold transition ' +
-                    (currentServingsMult === m ? "bg-lotus text-white" : "bg-ivory text-forest hover:bg-pistaSoft") + '">' + m + 'x</button>'
-                ).join("") +
-              '</div>' +
-            '</div>' +
-            '<div class="divide-y divide-borderSoft/60">' + ingHtml + '</div>' +
-          '</div>' +
-          '<div class="md:col-span-7">' +
-            '<h2 class="font-serif text-xl font-semibold text-forest mb-3">Step-by-Step Guide</h2>' +
-            '<ol class="space-y-3">' + stepsHtml + '</ol>' +
-          '</div>' +
-        '</div>';
-
-      body.querySelectorAll("[data-mult]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          currentServingsMult = parseFloat(btn.dataset.mult);
-          renderRecipeDetailBody();
-          safeIcons();
-        });
-      });
-
-      body.querySelectorAll("[data-start-timer]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          startTimer(Number(btn.dataset.startTimer), btn.dataset.timerLabel);
-        });
-      });
-    }
-
-    function startTimer(minutes, label) {
-      clearInterval(timerInterval);
-      timerSecondsLeft = Math.max(1, Math.round(minutes * 60));
-      timerPaused = false;
-      document.getElementById("timer-label").textContent = label || "Step Timer";
-      document.getElementById("timer-toggle-btn").textContent = "Pause";
-      document.getElementById("timer-bar").classList.remove("hidden");
-      updateTimerDisplay();
-      timerInterval = setInterval(() => {
-        if (timerPaused) return;
-        timerSecondsLeft--;
-        if (timerSecondsLeft <= 0) {
-          clearInterval(timerInterval);
-          timerSecondsLeft = 0;
-          updateTimerDisplay();
-          showToast((label || "Timer") + " finished!");
-          return;
-        }
-        updateTimerDisplay();
-      }, 1000);
-    }
-
-    function updateTimerDisplay() {
-      const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, "0");
-      const s = String(timerSecondsLeft % 60).padStart(2, "0");
-      document.getElementById("timer-display").textContent = m + ":" + s;
-    }
-
-    // ---------------------------------------------------------
-    // 7. ADMIN PORTAL (Publish/Unpublish, Tabs, CRUD)
-    // ---------------------------------------------------------
-    async function openAdminPortal() {
-      document.getElementById("admin-portal-modal").classList.remove("hidden");
-      document.body.classList.add("overflow-hidden");
-      if (window.location.hash !== "#admin") window.location.hash = "admin";
-
-      const loginView = document.getElementById("admin-login-view");
-      const dashContent = document.getElementById("admin-dashboard-content");
-      const signOutBtn = document.getElementById("admin-signout-btn");
-      const newBtn = document.getElementById("admin-new-recipe-btn");
-      const demoWrap = document.getElementById("demo-enter-wrap");
-
-      if (supabaseClient) {
-        demoWrap.classList.add("hidden");
-        try {
-          const { data } = await supabaseClient.auth.getSession();
-          adminSession = data && data.session ? data.session : null;
-        } catch (e) {
-          adminSession = null;
-        }
-        if (!adminSession) {
-          loginView.classList.remove("hidden");
-          dashContent.classList.add("hidden");
-          signOutBtn.classList.add("hidden");
-          newBtn.classList.add("hidden");
-          safeIcons();
-          return;
-        }
-        signOutBtn.classList.remove("hidden");
-        await loadRecipes();
-      } else {
-        // Demo Mode
-        if (!demoAdminUnlocked) {
-          demoWrap.classList.remove("hidden");
-          loginView.classList.remove("hidden");
-          dashContent.classList.add("hidden");
-          signOutBtn.classList.add("hidden");
-          newBtn.classList.add("hidden");
-          safeIcons();
-          return;
-        }
-        signOutBtn.classList.add("hidden");
-      }
-
-      loginView.classList.add("hidden");
-      dashContent.classList.remove("hidden");
-      newBtn.classList.remove("hidden");
-      showAdminList();
-      renderAdminStats();
-      renderAdminTable();
-      safeIcons();
-    }
-
-    function closeAdminPortal() {
-      document.getElementById("admin-portal-modal").classList.add("hidden");
-      document.body.classList.remove("overflow-hidden");
-      if (window.location.hash === "#admin") {
-        history.replaceState(null, "", window.location.pathname + window.location.search);
-      }
-    }
-
-    function showAdminList() {
-      document.getElementById("admin-list-view").classList.remove("hidden");
-      document.getElementById("admin-form-view").classList.add("hidden");
-    }
-
-    function renderAdminStats() {
       const total = recipes.length;
-      const pub = recipes.filter((r) => r.is_published === true).length;
-      const drafts = total - pub;
-      const elTotal = document.getElementById("stat-total");
-      const elPub = document.getElementById("stat-published");
-      const elDrafts = document.getElementById("stat-drafts");
-      if (elTotal) elTotal.textContent = String(total);
-      if (elPub) elPub.textContent = String(pub);
-      if (elDrafts) elDrafts.textContent = String(drafts);
-    }
+      const publishedCount = recipes.filter(r => r.is_published !== false).length;
+      const draftCount = total - publishedCount;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPublished").textContent = publishedCount;
+      document.getElementById("statDrafts").textContent = draftCount;
 
-    function renderAdminTable() {
-      const tbody = document.getElementById("admin-recipes-tbody");
-      const emptyEl = document.getElementById("admin-empty-tab");
-      if (!tbody) return;
-
-      const list = recipes.filter((r) => {
-        if (adminTab === "published") return r.is_published === true;
-        if (adminTab === "drafts") return r.is_published !== true;
+      const rows = recipes.filter(r => {
+        if (adminFilter === "published") return r.is_published !== false;
+        if (adminFilter === "drafts") return r.is_published === false;
         return true;
       });
 
-      if (list.length === 0) {
-        tbody.innerHTML = "";
-        if (emptyEl) emptyEl.classList.remove("hidden");
-        return;
+      document.getElementById("adminTableBody").innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-3 px-4 font-medium">${r.title}</td>
+          <td class="py-3 px-4">${r.category}</td>
+          <td class="py-3 px-4">
+            <span class="rounded-full px-2.5 py-1 text-xs font-medium ${r.is_published !== false ? "bg-pista/70 text-forest" : "bg-blush text-forest"}">
+              ${r.is_published !== false ? "Published" : "Draft"}
+            </span>
+          </td>
+          <td class="py-3 px-4">${r.is_featured ? "Yes" : "No"}</td>
+          <td class="py-3 px-4 text-right space-x-2">
+            <button onclick="togglePublish('${r.id}')" class="text-xs underline">${r.is_published !== false ? "Unpublish" : "Publish"}</button>
+            <button onclick="editRecipe('${r.id}')" class="text-xs text-lotus underline">Edit</button>
+            <button onclick="deleteRecipe('${r.id}')" class="text-xs text-red-700 underline">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.togglePublish = async function(id) {
+      const target = recipes.find(r => r.id === id);
+      if (!target) return;
+      const nextState = target.is_published === false ? true : false;
+      if (usingSupabase && sb && supabaseUser) {
+        const { error } = await sb.from("recipes").update({ is_published: nextState }).eq("id", id);
+        if (!error) { await fetchRecipes(); renderAdmin(); renderPublicFeed(); return; }
       }
-      if (emptyEl) emptyEl.classList.add("hidden");
+      target.is_published = nextState;
+      saveDemoRecipes(recipes);
+      renderAdmin();
+      renderPublicFeed();
+    };
 
-      tbody.innerHTML = list
-        .map((r) => {
-          const isPub = r.is_published === true;
-          return '<tr class="hover:bg-pistaSoft/40 transition">' +
-            '<td class="px-6 py-4">' +
-              '<div class="flex items-center gap-3">' +
-                '<img src="' + escapeHtml(r.image_url) + '" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-pista" ' +
-                     'onerror="this.src=\'https://placehold.co/100x100/C5D8A4/2F3E34?text=Food\'" />' +
-                '<div>' +
-                  '<p class="font-semibold text-forest leading-snug">' + escapeHtml(r.title) + '</p>' +
-                  '<p class="text-xs text-forestMuted">' + totalTime(r) + ' min &bull; ' + (r.ingredients || []).length + ' ingredients</p>' +
-                '</div>' +
-              '</div>' +
-            '</td>' +
-            '<td class="px-6 py-4"><span class="px-3 py-1 rounded-full bg-pistaSoft text-forest text-xs font-semibold">' + escapeHtml(r.category) + '</span></td>' +
-            '<td class="px-6 py-4">' +
-              '<div class="flex items-center gap-2">' +
-                '<span class="px-2.5 py-1 rounded-full text-xs font-bold ' + (isPub ? "bg-pista text-forest" : "bg-blush text-forest") + '">' +
-                  (isPub ? "Published" : "Draft") +
-                '</span>' +
-                '<button type="button" data-toggle-pub="' + escapeHtml(r.id) + '" ' +
-                        'class="px-2.5 py-1 rounded-full border text-xs font-semibold transition ' +
-                        (isPub ? "border-blush bg-blushSoft text-forest hover:bg-blush" : "border-lotus bg-lotus text-white hover:bg-lotusDark") + '">' +
-                  (isPub ? "Unpublish" : "Publish") +
-                '</button>' +
-              '</div>' +
-            '</td>' +
-            '<td class="px-6 py-4 text-center">' +
-              '<button type="button" data-toggle-feat="' + escapeHtml(r.id) + '" class="p-2 rounded-full transition ' +
-                (r.is_featured ? "text-forest bg-blush" : "text-forestMuted/50 hover:text-forest hover:bg-blushSoft") + '" title="Toggle Featured">' +
-                '<i data-lucide="star" class="w-4 h-4 ' + (r.is_featured ? "fill-forest" : "") + '"></i>' +
-              '</button>' +
-            '</td>' +
-            '<td class="px-6 py-4 text-right">' +
-              '<div class="inline-flex items-center gap-1.5">' +
-                '<button type="button" data-edit-id="' + escapeHtml(r.id) + '" class="p-2 rounded-xl border border-borderSoft text-forest hover:border-lotus hover:bg-pistaSoft transition" title="Edit">' +
-                  '<i data-lucide="pencil" class="w-4 h-4"></i>' +
-                '</button>' +
-                '<button type="button" data-del-id="' + escapeHtml(r.id) + '" class="p-2 rounded-xl border border-borderSoft text-forest hover:border-blush hover:bg-blush transition" title="Delete">' +
-                  '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
-                '</button>' +
-              '</div>' +
-            '</td>' +
-          '</tr>';
-        })
-        .join("");
+    window.editRecipe = function(id) {
+      const r = recipes.find(item => item.id === id);
+      if (!r) return;
+      document.getElementById("recipeForm").classList.remove("hidden");
+      document.getElementById("recipeFormTitle").textContent = "Edit Recipe";
+      document.getElementById("recipeId").value = r.id;
+      document.getElementById("recipeTitle").value = r.title || "";
+      document.getElementById("recipeCategory").value = r.category || "Mains";
+      document.getElementById("recipeInstagram").value = r.instagram_url || "";
+      document.getElementById("recipePrep").value = r.prep_time ?? 15;
+      document.getElementById("recipeCook").value = r.cook_time ?? 20;
+      document.getElementById("recipeServings").value = r.servings ?? 4;
+      document.getElementById("recipeDesc").value = r.description || "";
+      document.getElementById("recipeImageUrl").value = r.image_url || "";
+      document.getElementById("recipeFeatured").checked = Boolean(r.is_featured);
+      document.getElementById("recipePublished").checked = r.is_published !== false;
+      document.getElementById("recipeIngredients").value = (r.ingredients || []).join("\n");
+      document.getElementById("recipeSteps").value = (r.steps || []).join("\n");
+    };
 
-      tbody.querySelectorAll("[data-toggle-pub]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const rec = recipes.find((x) => x.id === btn.dataset.togglePub);
-          if (!rec) return;
-          const next = rec.is_published !== true;
-          const updated = Object.assign({}, rec, { is_published: next });
-          const ok = await persistRecipe(updated, true);
-          if (ok) showToast(next ? "Recipe Published!" : "Unpublished (moved to Drafts)");
-        });
-      });
-
-      tbody.querySelectorAll("[data-toggle-feat]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const targetId = btn.dataset.toggleFeat;
-          for (let i = 0; i < recipes.length; i++) {
-            const rec = recipes[i];
-            const shouldFeat = rec.id === targetId;
-            if (Boolean(rec.is_featured) !== shouldFeat) {
-              await persistRecipe(Object.assign({}, rec, { is_featured: shouldFeat }), true);
-            }
-          }
-          showToast("Featured recipe updated!");
-        });
-      });
-
-      tbody.querySelectorAll("[data-edit-id]").forEach((btn) => {
-        btn.addEventListener("click", () => openRecipeForm(btn.dataset.editId));
-      });
-
-      tbody.querySelectorAll("[data-del-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          pendingDeleteId = btn.dataset.delId;
-          document.getElementById("delete-confirm-modal").classList.remove("hidden");
-          safeIcons();
-        });
-      });
-    }
-
-    function addIngredientRow(data) {
-      const wrap = document.getElementById("form-ingredients-list");
-      const row = document.createElement("div");
-      row.className = "ingredient-row flex gap-2 items-center";
-      row.innerHTML =
-        '<input type="text" class="ing-qty w-16 sm:w-20 px-2.5 py-2 rounded-xl border border-borderSoft bg-ivory text-sm" placeholder="Qty" value="' + escapeHtml(data ? data.qty : "") + '" />' +
-        '<input type="text" class="ing-unit w-20 sm:w-24 px-2.5 py-2 rounded-xl border border-borderSoft bg-ivory text-sm" placeholder="Unit" value="' + escapeHtml(data ? data.unit : "") + '" />' +
-        '<input type="text" class="ing-item flex-1 px-3 py-2 rounded-xl border border-borderSoft bg-ivory text-sm" placeholder="Ingredient name" value="' + escapeHtml(data ? data.item : "") + '" />' +
-        '<button type="button" class="remove-row-btn p-2 text-forestMuted hover:text-forest"><i data-lucide="x" class="w-4 h-4"></i></button>';
-      row.querySelector(".remove-row-btn").addEventListener("click", () => row.remove());
-      wrap.appendChild(row);
-      safeIcons();
-    }
-
-    function addStepRow(data) {
-      const wrap = document.getElementById("form-steps-list");
-      const row = document.createElement("div");
-      row.className = "step-row flex gap-2 items-start";
-      row.innerHTML =
-        '<textarea rows="2" class="step-text flex-1 px-3 py-2 rounded-xl border border-borderSoft bg-ivory text-sm" placeholder="Describe this cooking step...">' + escapeHtml(data ? data.text : "") + '</textarea>' +
-        '<input type="number" min="0" class="step-timer w-20 px-2.5 py-2 rounded-xl border border-borderSoft bg-ivory text-sm" placeholder="Min" title="Timer minutes (optional)" value="' + escapeHtml(data && data.timerMinutes ? data.timerMinutes : "") + '" />' +
-        '<button type="button" class="remove-row-btn p-2 text-forestMuted hover:text-forest mt-1"><i data-lucide="x" class="w-4 h-4"></i></button>';
-      row.querySelector(".remove-row-btn").addEventListener("click", () => row.remove());
-      wrap.appendChild(row);
-      safeIcons();
-    }
-
-    function openRecipeForm(id) {
-      document.getElementById("admin-list-view").classList.add("hidden");
-      document.getElementById("admin-form-view").classList.remove("hidden");
-      document.getElementById("form-ingredients-list").innerHTML = "";
-      document.getElementById("form-steps-list").innerHTML = "";
-
-      if (id) {
-        const r = recipes.find((x) => x.id === id);
-        if (!r) return;
-        document.getElementById("admin-form-title").textContent = "Edit Recipe";
-        document.getElementById("form-recipe-id").value = r.id;
-        document.getElementById("form-title").value = r.title || "";
-        document.getElementById("form-category").value = r.category || "Desserts";
-        document.getElementById("form-instagram").value = r.instagram_url || "";
-        document.getElementById("form-prep").value = r.prep_time || 0;
-        document.getElementById("form-cook").value = r.cook_time || 0;
-        document.getElementById("form-servings").value = r.servings || 4;
-        document.getElementById("form-description").value = r.description || "";
-        document.getElementById("form-image").value = r.image_url || "";
-        document.getElementById("form-image-preview").src = r.image_url || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80";
-        document.getElementById("form-featured").checked = Boolean(r.is_featured);
-        document.getElementById("form-published").checked = r.is_published === true;
-        (r.ingredients || []).forEach((i) => addIngredientRow(i));
-        (r.steps || []).forEach((s) => addStepRow(s));
-      } else {
-        document.getElementById("admin-form-title").textContent = "Add New Recipe";
-        document.getElementById("recipe-form").reset();
-        document.getElementById("form-recipe-id").value = "";
-        document.getElementById("form-published").checked = true;
-        document.getElementById("form-image-preview").src = "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80";
-        addIngredientRow();
-        addIngredientRow();
-        addStepRow();
+    window.deleteRecipe = async function(id) {
+      if (usingSupabase && sb && supabaseUser) {
+        const { error } = await sb.from("recipes").delete().eq("id", id);
+        if (!error) { await fetchRecipes(); renderAdmin(); renderPublicFeed(); return; }
       }
-      safeIcons();
-    }
+      recipes = recipes.filter(r => r.id !== id);
+      saveDemoRecipes(recipes);
+      renderAdmin();
+      renderPublicFeed();
+    };
 
-    // ---------------------------------------------------------
-    // 8. HASH ROUTING & BOOTSTRAP
-    // ---------------------------------------------------------
-    function handleHashRoute() {
-      const h = window.location.hash || "";
-      if (h === "#admin") {
-        openAdminPortal();
-      } else if (h.startsWith("#recipe-")) {
-        const id = decodeURIComponent(h.slice(8));
-        if (id) openRecipeDetail(id);
+    async function signOutEverywhere() {
+      demoAdminActive = false;
+      sessionStorage.removeItem(DEMO_ADMIN_KEY);
+      if (usingSupabase && sb) {
+        try { await sb.auth.signOut(); } catch {}
       }
+      supabaseUser = null;
+      document.getElementById("recipeForm").classList.add("hidden");
+      renderAdmin();
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-      document.getElementById("footer-year").textContent = String(new Date().getFullYear());
-      savedIds = getSavedFromStorage();
-      saveBookmarks();
+    function syncRoute() {
+      const isAdmin = window.location.hash === "#admin";
+      document.getElementById("detailView").classList.add("hidden");
+      document.getElementById("publicView").classList.toggle("hidden", isAdmin);
+      document.getElementById("adminView").classList.toggle("hidden", !isAdmin);
+      if (isAdmin) renderAdmin();
+      else renderPublicFeed();
+    }
 
-      // Search & Filters
-      document.getElementById("search-input").addEventListener("input", (e) => {
-        searchQuery = e.target.value;
-        renderRecipeGrid();
-        safeIcons();
-      });
-      document.getElementById("reset-filters-btn").addEventListener("click", () => {
-        searchQuery = "";
-        activeCategory = "All";
-        showOnlySaved = false;
-        document.getElementById("search-input").value = "";
-        renderFilterChips();
-        renderRecipeGrid();
-        safeIcons();
-      });
-      document.getElementById("header-saved-btn").addEventListener("click", () => {
-        showOnlySaved = !showOnlySaved;
-        renderFilterChips();
-        renderRecipeGrid();
-        safeIcons();
-      });
+    document.addEventListener("DOMContentLoaded", async () => {
+      initSupabase();
+      renderCategories();
 
-      // Detail Modal Controls
-      document.getElementById("close-detail-btn").addEventListener("click", closeRecipeDetail);
-      document.getElementById("detail-save-btn").addEventListener("click", () => {
-        if (currentDetailRecipe) toggleBookmark(currentDetailRecipe.id);
-      });
-      document.getElementById("detail-print-btn").addEventListener("click", () => window.print());
-      document.getElementById("detail-cook-mode-btn").addEventListener("click", (e) => {
-        cookMode = !cookMode;
-        document.getElementById("recipe-detail-card").classList.toggle("cook-mode-active", cookMode);
-        e.currentTarget.classList.toggle("bg-lotus", cookMode);
-        e.currentTarget.classList.toggle("text-white", cookMode);
-      });
-      document.getElementById("detail-copy-btn").addEventListener("click", () => {
-        if (!currentDetailRecipe) return;
-        const lines = (currentDetailRecipe.ingredients || []).map((i) =>
-          "- " + formatQty(i.qty, currentServingsMult) + (i.unit ? " " + i.unit : "") + " " + i.item
-        );
-        const text = currentDetailRecipe.title + " — Ingredients:\n" + lines.join("\n");
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Ingredients copied to clipboard!");
-      });
-
-      // Timer Controls
-      document.getElementById("timer-toggle-btn").addEventListener("click", (e) => {
-        timerPaused = !timerPaused;
-        e.currentTarget.textContent = timerPaused ? "Resume" : "Pause";
-      });
-      document.getElementById("timer-close-btn").addEventListener("click", () => {
-        clearInterval(timerInterval);
-        document.getElementById("timer-bar").classList.add("hidden");
-      });
-
-      // Admin Portal Controls
-      document.getElementById("footer-admin-link").addEventListener("click", (e) => {
-        e.preventDefault();
-        openAdminPortal();
-      });
-      document.getElementById("close-admin-btn").addEventListener("click", closeAdminPortal);
-      document.getElementById("admin-new-recipe-btn").addEventListener("click", () => openRecipeForm(null));
-      document.getElementById("admin-cancel-form-btn").addEventListener("click", showAdminList);
-      document.getElementById("admin-cancel-form-bottom").addEventListener("click", showAdminList);
-      document.getElementById("add-ingredient-row-btn").addEventListener("click", () => addIngredientRow());
-      document.getElementById("add-step-row-btn").addEventListener("click", () => addStepRow());
-
-      // Admin Filter Tabs
-      document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          adminTab = btn.dataset.adminTab;
-          document.querySelectorAll(".admin-tab-btn").forEach((b) => {
-            const active = b.dataset.adminTab === adminTab;
-            b.className = "admin-tab-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition " +
-              (active ? "bg-lotus text-white" : "bg-white border border-borderSoft text-forest hover:bg-pistaSoft");
+      if (usingSupabase && sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          supabaseUser = data?.session?.user || null;
+          sb.auth.onAuthStateChange((_event, session) => {
+            supabaseUser = session?.user || null;
+            if (window.location.hash === "#admin") renderAdmin();
           });
-          renderAdminTable();
-          safeIcons();
-        });
+        } catch {}
+      }
+
+      await fetchRecipes();
+      syncRoute();
+
+      window.addEventListener("hashchange", async () => {
+        await fetchRecipes();
+        syncRoute();
       });
 
-      // Admin Login / Demo Enter / Sign Out
-      document.getElementById("demo-enter-admin-btn").addEventListener("click", () => {
-        demoAdminUnlocked = true;
-        openAdminPortal();
+      document.getElementById("brandHomeBtn").addEventListener("click", () => {
+        history.pushState("", document.title, window.location.pathname + window.location.search);
+        syncRoute();
       });
-      document.getElementById("admin-login-form").addEventListener("submit", async (e) => {
+      document.getElementById("exitAdminBtn").addEventListener("click", () => {
+        history.pushState("", document.title, window.location.pathname + window.location.search);
+        syncRoute();
+      });
+      document.getElementById("backToFeedBtn").addEventListener("click", syncRoute);
+      document.getElementById("signOutBtn").addEventListener("click", signOutEverywhere);
+
+      document.getElementById("enterDemoAdminBtn").addEventListener("click", () => {
+        demoAdminActive = true;
+        sessionStorage.setItem(DEMO_ADMIN_KEY, "1");
+        renderAdmin();
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const errEl = document.getElementById("login-error");
+        const errEl = document.getElementById("authError");
         errEl.classList.add("hidden");
-        if (!supabaseClient) {
-          demoAdminUnlocked = true;
-          openAdminPortal();
+        if (!sb) {
+          errEl.textContent = "Supabase client not initialized. Use Demo Mode below.";
+          errEl.classList.remove("hidden");
           return;
         }
-        const email = document.getElementById("login-email").value.trim();
-        const password = document.getElementById("login-password").value;
-        const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) {
           errEl.textContent = error.message;
           errEl.classList.remove("hidden");
           return;
         }
-        adminSession = data.session;
-        showToast("Signed in to Shivani's Studio!");
-        openAdminPortal();
-      });
-      document.getElementById("admin-signout-btn").addEventListener("click", async () => {
-        if (supabaseClient) await supabaseClient.auth.signOut();
-        adminSession = null;
-        showToast("Signed out", "info");
-        await loadRecipes();
-        closeAdminPortal();
+        supabaseUser = data.user;
+        await fetchRecipes();
+        renderAdmin();
       });
 
-      // Image Upload & URL Preview
-      document.getElementById("form-image").addEventListener("input", (e) => {
-        if (e.target.value.trim()) {
-          document.getElementById("form-image-preview").src = e.target.value.trim();
-        }
-      });
-      document.getElementById("form-image-file").addEventListener("change", async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          showToast("Compressing image...", "info");
-          const result = await compressImageFile(file);
-          if (supabaseClient && adminSession) {
-            const filename = "recipe-" + Date.now() + ".jpg";
-            const { error } = await supabaseClient.storage
-              .from("recipe-images")
-              .upload(filename, result.blob, { contentType: "image/jpeg", upsert: true });
-            if (!error) {
-              const pub = supabaseClient.storage.from("recipe-images").getPublicUrl(filename);
-              const url = pub && pub.data ? pub.data.publicUrl : result.dataUrl;
-              document.getElementById("form-image").value = url;
-              document.getElementById("form-image-preview").src = url;
-              showToast("Uploaded to Supabase Storage!");
-              return;
-            }
-          }
-          document.getElementById("form-image").value = result.dataUrl;
-          document.getElementById("form-image-preview").src = result.dataUrl;
-          showToast("Photo compressed & ready!");
-        } catch (err) {
-          showToast("Could not process image", "info");
-        }
+      document.getElementById("newRecipeBtn").addEventListener("click", () => {
+        document.getElementById("recipeForm").reset();
+        document.getElementById("recipeId").value = "";
+        document.getElementById("recipePublished").checked = true;
+        document.getElementById("recipeFormTitle").textContent = "Add New Recipe";
+        document.getElementById("recipeForm").classList.remove("hidden");
       });
 
-      // Save Recipe Form
-      document.getElementById("recipe-form").addEventListener("submit", async (e) => {
+      ["cancelRecipeFormBtn", "cancelRecipeFormBtn2"].forEach(id => {
+        document.getElementById(id).addEventListener("click", () => {
+          document.getElementById("recipeForm").classList.add("hidden");
+        });
+      });
+
+      document.getElementById("recipeForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const rawTitle = document.getElementById("form-title").value.trim();
-        const slug = rawTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("recipe-" + Date.now());
-        const id = document.getElementById("form-recipe-id").value || slug;
-
-        const ingredients = Array.from(document.querySelectorAll(".ingredient-row"))
-          .map((row) => ({
-            qty: row.querySelector(".ing-qty").value.trim(),
-            unit: row.querySelector(".ing-unit").value.trim(),
-            item: row.querySelector(".ing-item").value.trim()
-          }))
-          .filter((i) => i.item);
-
-        const steps = Array.from(document.querySelectorAll(".step-row"))
-          .map((row) => ({
-            text: row.querySelector(".step-text").value.trim(),
-            timerMinutes: Number(row.querySelector(".step-timer").value) || 0
-          }))
-          .filter((s) => s.text);
-
-        const newRecipe = {
-          id: id,
-          title: rawTitle,
-          description: document.getElementById("form-description").value.trim(),
-          category: document.getElementById("form-category").value,
-          prep_time: Number(document.getElementById("form-prep").value) || 0,
-          cook_time: Number(document.getElementById("form-cook").value) || 0,
-          servings: Number(document.getElementById("form-servings").value) || 2,
-          image_url: document.getElementById("form-image").value.trim() || "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80",
-          instagram_url: document.getElementById("form-instagram").value.trim(),
-          ingredients: ingredients,
-          steps: steps,
-          is_featured: document.getElementById("form-featured").checked,
-          is_published: document.getElementById("form-published").checked,
+        const id = document.getElementById("recipeId").value || `recipe-${Date.now()}`;
+        const payload = {
+          id,
+          title: document.getElementById("recipeTitle").value.trim(),
+          category: document.getElementById("recipeCategory").value,
+          instagram_url: document.getElementById("recipeInstagram").value.trim(),
+          prep_time: Number(document.getElementById("recipePrep").value || 0),
+          cook_time: Number(document.getElementById("recipeCook").value || 0),
+          servings: Number(document.getElementById("recipeServings").value || 4),
+          description: document.getElementById("recipeDesc").value.trim(),
+          image_url: document.getElementById("recipeImageUrl").value.trim(),
+          is_featured: document.getElementById("recipeFeatured").checked,
+          is_published: document.getElementById("recipePublished").checked,
+          ingredients: document.getElementById("recipeIngredients").value.split("\n").map(s => s.trim()).filter(Boolean),
+          steps: document.getElementById("recipeSteps").value.split("\n").map(s => s.trim()).filter(Boolean),
           created_at: new Date().toISOString()
         };
 
-        if (newRecipe.is_featured) {
-          for (let i = 0; i < recipes.length; i++) {
-            const rec = recipes[i];
-            if (rec.id !== id && rec.is_featured) {
-              await persistRecipe(Object.assign({}, rec, { is_featured: false }), true);
-            }
+        if (usingSupabase && sb && supabaseUser) {
+          const { error } = await sb.from("recipes").upsert(payload);
+          if (!error) {
+            document.getElementById("recipeForm").classList.add("hidden");
+            await fetchRecipes();
+            renderAdmin();
+            renderPublicFeed();
+            return;
           }
         }
 
-        const ok = await persistRecipe(newRecipe, false);
-        if (ok) showAdminList();
+        const idx = recipes.findIndex(r => r.id === id);
+        if (idx >= 0) recipes[idx] = payload;
+        else recipes.unshift(payload);
+        saveDemoRecipes(recipes);
+        document.getElementById("recipeForm").classList.add("hidden");
+        renderAdmin();
+        renderPublicFeed();
       });
 
-      // Delete Confirm
-      document.getElementById("cancel-delete-btn").addEventListener("click", () => {
-        pendingDeleteId = null;
-        document.getElementById("delete-confirm-modal").classList.add("hidden");
-      });
-      document.getElementById("confirm-delete-btn").addEventListener("click", async () => {
-        if (pendingDeleteId) await removeRecipe(pendingDeleteId);
-        pendingDeleteId = null;
-        document.getElementById("delete-confirm-modal").classList.add("hidden");
-      });
-
-      // DB Setup SQL Modal
-      const openSql = () => {
-        document.getElementById("sql-setup-modal").classList.remove("hidden");
-        safeIcons();
-      };
-      document.getElementById("admin-sql-setup-btn").addEventListener("click", openSql);
-      document.getElementById("banner-open-sql-btn").addEventListener("click", openSql);
-      document.getElementById("close-sql-modal-btn").addEventListener("click", () => {
-        document.getElementById("sql-setup-modal").classList.add("hidden");
-      });
-      document.getElementById("copy-sql-btn").addEventListener("click", () => {
-        const code = document.getElementById("supabase-sql-code").textContent;
-        const ta = document.createElement("textarea");
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast("Supabase SQL copied to clipboard!");
+      document.querySelectorAll(".admin-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          adminFilter = btn.dataset.adminFilter;
+          document.querySelectorAll(".admin-filter-btn").forEach(b => {
+            b.className = "admin-filter-btn rounded-full bg-white border border-forest/20 px-4 py-1.5 text-xs font-medium";
+          });
+          btn.className = "admin-filter-btn rounded-full bg-forest text-ivory px-4 py-1.5 text-xs font-medium";
+          renderAdmin();
+        });
       });
 
-      window.addEventListener("hashchange", handleHashRoute);
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        renderPublicFeed();
+      });
 
-      // Initial Load
-      loadRecipes().then(handleHashRoute);
+      document.getElementById("bookmarksToggleBtn").addEventListener("click", () => {
+        showBookmarksOnly = !showBookmarksOnly;
+        renderPublicFeed();
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        selectedCategory = "All";
+        searchQuery = "";
+        showBookmarksOnly = false;
+        document.getElementById("searchInput").value = "";
+        renderCategories();
+        renderPublicFeed();
+      });
+
+      document.getElementById("sqlCodeBlock").textContent = SETUP_SQL;
+      document.getElementById("openSqlModalBtn").addEventListener("click", () => document.getElementById("sqlModal").classList.remove("hidden"));
+      document.getElementById("closeSqlModalBtn").addEventListener("click", () => document.getElementById("sqlModal").classList.add("hidden"));
+      document.getElementById("copySqlBtn").addEventListener("click", () => navigator.clipboard?.writeText(SETUP_SQL));
     });
   </script>
 </body>
