@@ -65,8 +65,6 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
     <!-- Public Viewer -->
     <section id="publicView">
-      <div id="featuredBanner" class="mb-8 hidden"></div>
-
       <div class="flex items-baseline justify-between mb-5">
         <h2 class="font-editorial text-3xl font-semibold">Latest Recipes</h2>
         <span id="recipeCountLabel" class="text-sm text-forest/70">0 recipes</span>
@@ -83,12 +81,11 @@
       </div>
     </section>
 
-    <!-- Recipe Detail Modal / Drawer -->
+    <!-- Recipe Detail View -->
     <section id="detailView" class="hidden max-w-3xl mx-auto bg-white rounded-3xl border border-forest/10 p-6 sm:p-8 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <button id="backToFeedBtn" class="text-sm font-medium text-lotus hover:underline">← Back</button>
         <div class="flex items-center gap-2">
-          <button id="cookModeBtn" class="rounded-full bg-pista/70 px-4 py-1.5 text-xs font-semibold">Cook Mode</button>
           <button id="copyLinkBtn" class="rounded-full border border-forest/20 px-4 py-1.5 text-xs font-medium">Copy Link</button>
         </div>
       </div>
@@ -105,6 +102,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="openSqlModalBtn" class="rounded-full border border-forest/20 bg-white px-4 py-2 text-xs font-medium hover:bg-ivory">
             DB Setup SQL
+          </button>
+          <button id="seedCloudBtn" class="hidden rounded-full bg-pista text-forest px-4 py-2 text-xs font-semibold hover:opacity-90">
+            Seed Starter Recipes
           </button>
           <button id="newRecipeBtn" class="hidden rounded-full bg-lotus text-white px-4 py-2 text-xs font-medium hover:opacity-90">
             New Recipe
@@ -132,16 +132,6 @@
             Sign In to Studio
           </button>
         </form>
-
-        <div id="demoFallbackBox" class="pt-4 border-t border-forest/10 space-y-2">
-          <p class="text-xs text-forest/70">
-            If Supabase Auth isn't ready yet or your publishable key is rejected by the client, preview locally:
-          </p>
-          <button id="enterDemoAdminBtn" type="button"
-            class="w-full rounded-xl bg-pista text-forest py-2 text-xs font-semibold hover:opacity-90">
-            Demo Mode — Enter Admin
-          </button>
-        </div>
       </div>
 
       <!-- Studio Dashboard -->
@@ -282,15 +272,12 @@
     const SUPABASE_URL = "https://nwznxdhnfqiwvprqbziy.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy";
 
-    const DEMO_STORAGE_KEY = "shivani_recipes_demo_v1";
-    const DEMO_ADMIN_KEY = "shivani_demo_admin_active";
-    const BOOKMARKS_KEY = "shivani_bookmarks_v1";
-
     const CATEGORIES = ["All", "Desserts", "Mains", "Breakfast", "Drinks", "Vegan", "Snacks"];
 
-    const SAMPLE_RECIPES = [
+    // In-memory starter recipes only (never written to localStorage)
+    const SEED_RECIPES = [
       {
-        id: "rose-pistachio-kulfi",
+        id: "seed-rose-pistachio-kulfi",
         title: "Rose & Pistachio Kulfi",
         description: "Slow-simmered milk ice cream perfumed with damask rosewater and crushed green pistachios.",
         category: "Desserts",
@@ -302,6 +289,38 @@
         ingredients: ["1.5 L whole milk", "1/3 cup sugar", "1/2 tsp cardamom", "1 tbsp rosewater", "1/4 cup pistachios"],
         steps: ["Simmer milk until reduced by half.", "Stir in sugar and cardamom.", "Cool, add rosewater, and freeze in molds."],
         is_featured: true,
+        is_published: true,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: "seed-cardamom-masala-chai",
+        title: "Cardamom Masala Chai",
+        description: "Spiced tea simmered with crushed green cardamom, fresh ginger, and velvety milk.",
+        category: "Drinks",
+        prep_time: 5,
+        cook_time: 10,
+        servings: 2,
+        image_url: "https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=900&q=80",
+        instagram_url: "",
+        ingredients: ["1.5 cups water", "1 cup whole milk", "2 tsp loose Assam tea", "3 cardamom pods", "1 inch ginger"],
+        steps: ["Simmer crushed spices and ginger in water.", "Add tea leaves, then pour in milk.", "Bring to a gentle boil and strain."],
+        is_featured: false,
+        is_published: true,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: "seed-lemon-herb-poha",
+        title: "Lemon Herb Poha",
+        description: "Light flattened rice tossed with mustard seeds, curry leaves, peanuts, and bright lemon.",
+        category: "Breakfast",
+        prep_time: 10,
+        cook_time: 10,
+        servings: 3,
+        image_url: "https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=900&q=80",
+        instagram_url: "",
+        ingredients: ["2 cups thick poha", "1 tbsp oil", "1 tsp mustard seeds", "Curry leaves", "Juice of 1 lemon"],
+        steps: ["Rinse poha briefly and drain.", "Temper mustard seeds, peanuts, and curry leaves.", "Fold in poha and finish with lemon."],
+        is_featured: false,
         is_published: true,
         created_at: new Date().toISOString()
       }
@@ -351,63 +370,43 @@ create policy "Admin delete recipe images"
   using (bucket_id = 'recipe-images' and auth.role() = 'authenticated');`;
 
     let sb = null;
-    let usingSupabase = false;
     let supabaseUser = null;
-    let demoAdminActive = sessionStorage.getItem(DEMO_ADMIN_KEY) === "1";
     let recipes = [];
+    let isSeededFallback = false;
     let selectedCategory = "All";
     let searchQuery = "";
     let showBookmarksOnly = false;
+    let bookmarkedIds = [];
     let adminFilter = "all";
-    let bookmarks = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]");
 
     function initSupabase() {
-      try {
-        if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.startsWith("eyJ")) {
-          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-          usingSupabase = true;
-        } else if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-          // Attempt client creation; if rejected by SDK/RLS, UI still provides Demo Mode fallback
-          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-          usingSupabase = true;
-        }
-      } catch (err) {
-        console.warn("Supabase client fallback to Demo Mode:", err);
-        usingSupabase = false;
+      if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        document.getElementById("envBadge").textContent = "Supabase";
       }
-      document.getElementById("envBadge").textContent = usingSupabase ? "Supabase" : "Demo Mode";
-    }
-
-    function loadDemoRecipes() {
-      const raw = localStorage.getItem(DEMO_STORAGE_KEY);
-      if (!raw) {
-        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(SAMPLE_RECIPES));
-        return [...SAMPLE_RECIPES];
-      }
-      try { return JSON.parse(raw); } catch { return [...SAMPLE_RECIPES]; }
-    }
-
-    function saveDemoRecipes(list) {
-      localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(list));
     }
 
     async function fetchRecipes() {
-      const isAdminRoute = window.location.hash === "#admin";
-      if (usingSupabase && sb) {
-        const query = sb.from("recipes").select("*").order("created_at", { ascending: false });
-        const { data, error } = isAdminRoute && supabaseUser
-          ? await query
-          : await query.eq("is_published", true);
-        if (!error && Array.isArray(data)) {
-          recipes = data;
-          return;
-        }
+      if (!sb) {
+        recipes = [...SEED_RECIPES];
+        isSeededFallback = true;
+        return;
       }
-      recipes = loadDemoRecipes();
-    }
 
-    function isAuthenticatedAdmin() {
-      return Boolean(supabaseUser) || demoAdminActive;
+      const isAdminRoute = window.location.hash === "#admin";
+      let query = sb.from("recipes").select("*").order("created_at", { ascending: false });
+      if (!(isAdminRoute && supabaseUser)) {
+        query = query.eq("is_published", true);
+      }
+
+      const { data, error } = await query;
+      if (error || !Array.isArray(data) || data.length === 0) {
+        recipes = [...SEED_RECIPES];
+        isSeededFallback = true;
+      } else {
+        recipes = data;
+        isSeededFallback = false;
+      }
     }
 
     function renderCategories() {
@@ -431,7 +430,7 @@ create policy "Admin delete recipe images"
       const published = recipes.filter(r => r.is_published !== false);
       const filtered = published.filter(r => {
         const matchesCat = selectedCategory === "All" || r.category === selectedCategory;
-        const matchesBookmark = !showBookmarksOnly || bookmarks.includes(r.id);
+        const matchesBookmark = !showBookmarksOnly || bookmarkedIds.includes(r.id);
         const q = searchQuery.trim().toLowerCase();
         const matchesSearch = !q ||
           (r.title || "").toLowerCase().includes(q) ||
@@ -441,7 +440,7 @@ create policy "Admin delete recipe images"
       });
 
       document.getElementById("recipeCountLabel").textContent = `${filtered.length} recipe${filtered.length === 1 ? "" : "s"}`;
-      document.getElementById("bookmarkCount").textContent = bookmarks.length;
+      document.getElementById("bookmarkCount").textContent = bookmarkedIds.length;
 
       const grid = document.getElementById("recipeGrid");
       const empty = document.getElementById("emptyState");
@@ -469,8 +468,8 @@ create policy "Admin delete recipe images"
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-forest/10">
               <button onclick="openRecipeDetail('${r.id}')" class="text-xs font-semibold text-forest hover:underline">Read Recipe</button>
-              <button onclick="toggleBookmark('${r.id}')" class="text-xs ${bookmarks.includes(r.id) ? "text-lotus font-semibold" : "text-forest/60"}">
-                ${bookmarks.includes(r.id) ? "Saved" : "Save"}
+              <button onclick="toggleBookmark('${r.id}')" class="text-xs ${bookmarkedIds.includes(r.id) ? "text-lotus font-semibold" : "text-forest/60"}">
+                ${bookmarkedIds.includes(r.id) ? "Saved" : "Save"}
               </button>
             </div>
           </div>
@@ -479,9 +478,8 @@ create policy "Admin delete recipe images"
     }
 
     window.toggleBookmark = function(id) {
-      if (bookmarks.includes(id)) bookmarks = bookmarks.filter(x => x !== id);
-      else bookmarks.push(id);
-      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks));
+      if (bookmarkedIds.includes(id)) bookmarkedIds = bookmarkedIds.filter(x => x !== id);
+      else bookmarkedIds.push(id);
       renderPublicFeed();
     };
 
@@ -511,17 +509,19 @@ create policy "Admin delete recipe images"
     };
 
     function renderAdmin() {
-      const authed = isAuthenticatedAdmin();
+      const authed = Boolean(supabaseUser);
       document.getElementById("adminAuthCard").classList.toggle("hidden", authed);
       document.getElementById("adminDashboard").classList.toggle("hidden", !authed);
       document.getElementById("newRecipeBtn").classList.toggle("hidden", !authed);
       document.getElementById("signOutBtn").classList.toggle("hidden", !authed);
 
-      document.getElementById("modeStatusText").textContent = supabaseUser
-        ? `Signed in as ${supabaseUser.email} (Supabase)`
-        : demoAdminActive
-          ? "Demo Mode active (localStorage)"
-          : "Sign in to manage recipes";
+      // Hide starter-seed button once real recipes exist in Supabase
+      const seedBtn = document.getElementById("seedCloudBtn");
+      seedBtn.classList.toggle("hidden", !(authed && isSeededFallback));
+
+      document.getElementById("modeStatusText").textContent = authed
+        ? `Connected to Supabase as ${supabaseUser.email}`
+        : "Sign in with Supabase Auth";
 
       if (!authed) return;
 
@@ -558,17 +558,16 @@ create policy "Admin delete recipe images"
     }
 
     window.togglePublish = async function(id) {
+      if (!sb || !supabaseUser) return;
       const target = recipes.find(r => r.id === id);
       if (!target) return;
       const nextState = target.is_published === false ? true : false;
-      if (usingSupabase && sb && supabaseUser) {
-        const { error } = await sb.from("recipes").update({ is_published: nextState }).eq("id", id);
-        if (!error) { await fetchRecipes(); renderAdmin(); renderPublicFeed(); return; }
+      const { error } = await sb.from("recipes").update({ is_published: nextState }).eq("id", id);
+      if (!error) {
+        await fetchRecipes();
+        renderAdmin();
+        renderPublicFeed();
       }
-      target.is_published = nextState;
-      saveDemoRecipes(recipes);
-      renderAdmin();
-      renderPublicFeed();
     };
 
     window.editRecipe = function(id) {
@@ -592,24 +591,22 @@ create policy "Admin delete recipe images"
     };
 
     window.deleteRecipe = async function(id) {
-      if (usingSupabase && sb && supabaseUser) {
-        const { error } = await sb.from("recipes").delete().eq("id", id);
-        if (!error) { await fetchRecipes(); renderAdmin(); renderPublicFeed(); return; }
+      if (!sb || !supabaseUser) return;
+      const { error } = await sb.from("recipes").delete().eq("id", id);
+      if (!error) {
+        await fetchRecipes();
+        renderAdmin();
+        renderPublicFeed();
       }
-      recipes = recipes.filter(r => r.id !== id);
-      saveDemoRecipes(recipes);
-      renderAdmin();
-      renderPublicFeed();
     };
 
-    async function signOutEverywhere() {
-      demoAdminActive = false;
-      sessionStorage.removeItem(DEMO_ADMIN_KEY);
-      if (usingSupabase && sb) {
-        try { await sb.auth.signOut(); } catch {}
+    async function signOutSupabase() {
+      if (sb) {
+        await sb.auth.signOut();
       }
       supabaseUser = null;
       document.getElementById("recipeForm").classList.add("hidden");
+      await fetchRecipes();
       renderAdmin();
     }
 
@@ -626,15 +623,15 @@ create policy "Admin delete recipe images"
       initSupabase();
       renderCategories();
 
-      if (usingSupabase && sb) {
-        try {
-          const { data } = await sb.auth.getSession();
-          supabaseUser = data?.session?.user || null;
-          sb.auth.onAuthStateChange((_event, session) => {
-            supabaseUser = session?.user || null;
-            if (window.location.hash === "#admin") renderAdmin();
-          });
-        } catch {}
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        supabaseUser = data?.session?.user || null;
+        sb.auth.onAuthStateChange(async (_event, session) => {
+          supabaseUser = session?.user || null;
+          await fetchRecipes();
+          if (window.location.hash === "#admin") renderAdmin();
+          else renderPublicFeed();
+        });
       }
 
       await fetchRecipes();
@@ -654,12 +651,16 @@ create policy "Admin delete recipe images"
         syncRoute();
       });
       document.getElementById("backToFeedBtn").addEventListener("click", syncRoute);
-      document.getElementById("signOutBtn").addEventListener("click", signOutEverywhere);
+      document.getElementById("signOutBtn").addEventListener("click", signOutSupabase);
 
-      document.getElementById("enterDemoAdminBtn").addEventListener("click", () => {
-        demoAdminActive = true;
-        sessionStorage.setItem(DEMO_ADMIN_KEY, "1");
-        renderAdmin();
+      document.getElementById("seedCloudBtn").addEventListener("click", async () => {
+        if (!sb || !supabaseUser) return;
+        const { error } = await sb.from("recipes").upsert(SEED_RECIPES);
+        if (!error) {
+          await fetchRecipes();
+          renderAdmin();
+          renderPublicFeed();
+        }
       });
 
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -667,7 +668,7 @@ create policy "Admin delete recipe images"
         const errEl = document.getElementById("authError");
         errEl.classList.add("hidden");
         if (!sb) {
-          errEl.textContent = "Supabase client not initialized. Use Demo Mode below.";
+          errEl.textContent = "Supabase client not initialized.";
           errEl.classList.remove("hidden");
           return;
         }
@@ -700,6 +701,7 @@ create policy "Admin delete recipe images"
 
       document.getElementById("recipeForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!sb || !supabaseUser) return;
         const id = document.getElementById("recipeId").value || `recipe-${Date.now()}`;
         const payload = {
           id,
@@ -718,24 +720,13 @@ create policy "Admin delete recipe images"
           created_at: new Date().toISOString()
         };
 
-        if (usingSupabase && sb && supabaseUser) {
-          const { error } = await sb.from("recipes").upsert(payload);
-          if (!error) {
-            document.getElementById("recipeForm").classList.add("hidden");
-            await fetchRecipes();
-            renderAdmin();
-            renderPublicFeed();
-            return;
-          }
+        const { error } = await sb.from("recipes").upsert(payload);
+        if (!error) {
+          document.getElementById("recipeForm").classList.add("hidden");
+          await fetchRecipes();
+          renderAdmin();
+          renderPublicFeed();
         }
-
-        const idx = recipes.findIndex(r => r.id === id);
-        if (idx >= 0) recipes[idx] = payload;
-        else recipes.unshift(payload);
-        saveDemoRecipes(recipes);
-        document.getElementById("recipeForm").classList.add("hidden");
-        renderAdmin();
-        renderPublicFeed();
       });
 
       document.querySelectorAll(".admin-filter-btn").forEach(btn => {
