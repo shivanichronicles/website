@@ -64,6 +64,70 @@
       overflow-x: hidden;
     }
 
+    /* Subtle cookbook paper grain across side margins */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+      background-image:
+        radial-gradient(rgba(113, 139, 80, 0.11) 0.8px, transparent 0.8px),
+        radial-gradient(rgba(200, 91, 100, 0.08) 0.8px, transparent 0.8px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .margin-rail {
+      position: fixed;
+      top: 7.75rem;
+      bottom: 3rem;
+      width: 5.5rem;
+      pointer-events: none;
+      z-index: 1;
+      display: none;
+    }
+
+    @media (min-width: 1280px) {
+      .margin-rail {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .margin-rail--left { left: max(0.75rem, calc((100vw - 72rem) / 2 - 6.25rem)); }
+      .margin-rail--right { right: max(0.75rem, calc((100vw - 72rem) / 2 - 6.25rem)); }
+    }
+
+    .margin-stamp {
+      pointer-events: auto;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      padding: 0.72rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--beige);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 18px rgba(73, 59, 50, 0.05);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .margin-stamp:hover,
+    .margin-stamp.is-active {
+      border-color: var(--pista-deep);
+      background: #EEF3E6;
+      color: #3D4E29;
+    }
+
     .font-author-name {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-style: italic;
@@ -129,6 +193,7 @@
     }
 
     @media print {
+      body::before, .margin-rail { display: none !important; }
       body > *:not(#print-sheet) {
         display: none !important;
       }
@@ -168,9 +233,9 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-beige">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <a href="#top" class="flex items-center gap-3 shrink-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 overflow-visible">
+      <div class="flex items-center gap-3 min-w-0 overflow-visible">
+        <a href="#top" class="flex items-center gap-3 shrink-0 overflow-visible">
           <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border border-beige bg-white flex items-center justify-center shadow-sm">
             <img
               id="header-logo-img"
@@ -184,18 +249,62 @@
               <span class="text-[9px] uppercase tracking-widest text-pistaDeep font-semibold">Studio</span>
             </div>
           </div>
-          <div class="min-w-0">
-            <div class="font-script text-2xl sm:text-3xl text-lotusDeep leading-none truncate">
-              Shivani Chronicles
-            </div>
-            <p id="site-tagline" class="text-[11px] sm:text-xs text-muted font-medium truncate mt-0.5">
-              Easy recipes for busy kitchens
-            </p>
-          </div>
         </a>
+        <div class="min-w-0 overflow-visible">
+          <a href="#top" class="block font-script text-2xl sm:text-3xl text-lotusDeep leading-normal pt-1 pb-0.5 overflow-visible whitespace-nowrap">
+            Shivani Chronicles
+          </a>
+          <p id="site-tagline" class="text-[11px] sm:text-xs text-muted font-medium truncate -mt-1">
+            Easy recipes for busy kitchens
+          </p>
+          <a
+            id="header-ig-handle"
+            href="https://www.instagram.com/shivanichronicles/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-ig="header-handle"
+            class="inline-flex items-center gap-1 text-[11px] font-medium text-lotusDeep hover:text-lotus transition mt-0.5"
+          >
+            @shivanichronicles
+          </a>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Right: Insta Icon, Share Icon, Menu, Admin Dot -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a
+          id="header-ig-icon"
+          href="https://www.instagram.com/shivanichronicles/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+          title="Instagram"
+          data-track-ig="header-icon"
+          class="p-2.5 rounded-full border border-beige bg-white text-lotusDeep hover:border-lotus hover:text-lotus transition"
+        >
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
+
+        <button
+          id="header-share-btn"
+          type="button"
+          aria-label="Share site"
+          title="Share site"
+          class="p-2.5 rounded-full border border-beige bg-white text-pistaDeep hover:border-pistaDeep hover:bg-cream transition"
+        >
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </button>
+
         <button
           id="menu-open-btn"
           type="button"
@@ -220,6 +329,16 @@
     </div>
   </header>
 
+  <!-- Desktop Margin Stamps -->
+  <div class="margin-rail margin-rail--left" id="margin-rail-left" aria-label="Kitchen shortcuts">
+    <button type="button" class="margin-stamp" data-margin-cat="Breakfast">Poha & Morning</button>
+    <button type="button" class="margin-stamp" data-margin-cat="Mains">Tiffin Mains</button>
+  </div>
+  <div class="margin-rail margin-rail--right" id="margin-rail-right" aria-label="More kitchen shortcuts">
+    <button type="button" class="margin-stamp" data-margin-cat="Drinks">Chai & Sip</button>
+    <button type="button" class="margin-stamp" data-margin-cat="Desserts">Sweet & Pista</button>
+  </div>
+
   <!-- Slide-Out Drawer -->
   <div id="drawer-backdrop" class="fixed inset-0 z-40 drawer-backdrop hidden"></div>
   <aside
@@ -243,9 +362,15 @@
         href="https://www.instagram.com/shivanichronicles/"
         target="_blank"
         rel="noopener noreferrer"
-        class="block w-full text-center py-2.5 px-3 rounded-xl bg-lotus text-white font-medium"
+        data-track-ig="drawer"
+        class="flex items-center justify-center gap-2 w-full text-center py-2.5 px-3 rounded-xl bg-lotus text-white font-medium"
       >
-        Follow me on Insta @shivanichronicles
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span>Instagram</span>
       </a>
     </div>
   </aside>
@@ -276,10 +401,15 @@
               href="https://www.instagram.com/shivanichronicles/"
               target="_blank"
               rel="noopener noreferrer"
+              data-track-ig="hero"
               class="btn-lotus inline-flex items-center gap-2 text-xs sm:text-sm font-medium px-5 py-2.5 rounded-full"
             >
-              <span>Follow me on Insta @shivanichronicles</span>
-              <span aria-hidden="true">→</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+              </svg>
+              <span>Instagram</span>
             </a>
           </div>
         </div>
@@ -319,15 +449,37 @@
         <span class="font-script text-2xl text-lotusDeep mr-2">Shivani Chronicles</span>
         <span class="font-author-name text-lg text-ink font-semibold">Shivani Bhargesh Dave</span>
       </div>
-      <a
-        id="footer-ig-link"
-        href="https://www.instagram.com/shivanichronicles/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="px-5 py-2.5 rounded-full border border-pistaDeep text-pistaDeep font-medium hover:bg-cream transition"
-      >
-        Follow me on Insta @shivanichronicles
-      </a>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          id="footer-ig-link"
+          href="https://www.instagram.com/shivanichronicles/"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-ig="footer"
+          class="btn-lotus inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Instagram</span>
+        </a>
+        <button
+          id="footer-share-btn"
+          type="button"
+          class="btn-pista-outline inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Share Site</span>
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -344,7 +496,7 @@
             <span class="text-pistaDeep text-lg leading-none">←</span>
             <span>Back to Recipe</span>
           </button>
-          <span class="font-script text-2xl text-lotusDeep">Shivani Chronicles</span>
+          <span class="font-script text-2xl text-lotusDeep leading-normal pt-1 overflow-visible">Shivani Chronicles</span>
         </div>
         <div id="modal-content" class="p-5 sm:p-8 space-y-6"></div>
       </article>
@@ -368,7 +520,6 @@
         <button id="admin-close-btn" type="button" class="text-2xl text-muted hover:text-ink">×</button>
       </div>
 
-      <!-- Auth Panel -->
       <div id="admin-auth-panel" class="space-y-4">
         <p class="text-sm text-muted">Sign in to upload photos, publish recipes, and edit settings—or use Local Draft Mode.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -381,12 +532,12 @@
         </div>
       </div>
 
-      <!-- Workspace -->
       <div id="admin-editor-panel" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige pb-3">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="tab-recipes-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-pistaDeep text-white">Recipes</button>
             <button id="tab-settings-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold border border-beige text-ink">Site Settings</button>
+            <button id="tab-analytics-btn" type="button" class="px-4 py-2 rounded-full text-xs font-semibold border border-beige text-ink">Analytics</button>
             <span id="admin-mode-badge" class="text-[11px] px-3 py-1 rounded-full bg-cream border border-beige text-muted"></span>
           </div>
           <button id="admin-signout-btn" type="button" class="text-xs text-lotusDeep font-semibold hover:underline">Sign Out</button>
@@ -419,7 +570,7 @@
 
             <div>
               <label class="block text-xs font-medium text-muted mb-1">Short Description *</label>
-              <textarea id="rf-desc" rows="2" required placeholder="A delicious Gujarati-style homemade breakfast..." class="w-full bg-white border border-beige rounded-xl px-3.5 py-2 text-sm"></textarea>
+              <textarea id="rf-desc" rows="2" required class="w-full bg-white border border-beige rounded-xl px-3.5 py-2 text-sm"></textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -522,6 +673,24 @@
           </div>
           <button id="admin-save-settings-btn" type="button" class="btn-pista-solid px-5 py-2.5 rounded-full text-sm font-semibold">Save Settings</button>
         </div>
+
+        <div id="admin-tab-analytics" class="hidden space-y-4">
+          <div id="analytics-kpis" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
+          <div class="overflow-x-auto border border-beige rounded-2xl bg-cream/60">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-beige text-muted">
+                <tr>
+                  <th class="p-3">Recipe</th>
+                  <th class="p-3">Opens</th>
+                  <th class="p-3">Saves</th>
+                  <th class="p-3">Prints</th>
+                  <th class="p-3">IG Clicks</th>
+                </tr>
+              </thead>
+              <tbody id="analytics-recipe-rows"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -530,6 +699,7 @@
     const SUPABASE_URL = 'https://nwznxdhnfqiwvprqbziy.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy';
     const STORAGE_BUCKET = 'recipe-media';
+    const ANALYTICS_KEY = 'sc_analytics_events';
 
     const supabaseClient =
       window.supabase?.createClient && SUPABASE_ANON_KEY
@@ -678,6 +848,95 @@
       }
     }
 
+    async function shareSite() {
+      const url = 'https://www.shivanichronicles.com';
+      const title = 'Shivani Chronicles';
+      const text = state.settings.tagline || 'Easy recipes for busy kitchens';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Website link copied!');
+      } catch (_) {
+        showToast(url);
+      }
+    }
+
+    async function trackEvent(eventType, recipe = null) {
+      const entry = {
+        event_type: eventType,
+        recipe_id: recipe?.id || null,
+        recipe_title: recipe?.title || null,
+        device_type: window.innerWidth < 768 ? 'mobile' : 'desktop',
+        created_at: new Date().toISOString()
+      };
+      try {
+        const localEvents = JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '[]');
+        localEvents.push(entry);
+        localStorage.setItem(ANALYTICS_KEY, JSON.stringify(localEvents.slice(-2000)));
+      } catch (_) {}
+
+      if (supabaseClient && !state.useLocalMode) {
+        try { await supabaseClient.from('analytics_events').insert(entry); } catch (_) {}
+      }
+    }
+
+    async function renderAnalyticsDashboard() {
+      let events = JSON.parse(localStorage.getItem(ANALYTICS_KEY) || '[]');
+      if (supabaseClient && !state.useLocalMode) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('analytics_events')
+            .select('event_type,recipe_id,recipe_title,device_type,created_at')
+            .order('created_at', { ascending: false })
+            .limit(2000);
+          if (!error && Array.isArray(data)) events = data;
+        } catch (_) {}
+      }
+
+      const countBy = (type) => events.filter(e => e.event_type === type).length;
+      const kpis = [
+        ['Visits', countBy('page_view')],
+        ['Opens', countBy('recipe_open')],
+        ['Saves', Math.max(0, countBy('save') - countBy('unsave'))],
+        ['Prints', countBy('print')],
+        ['IG Clicks', countBy('ig_click')]
+      ];
+
+      document.getElementById('analytics-kpis').innerHTML = kpis.map(([label, val]) => `
+        <div class="bg-cream border border-beige rounded-2xl p-3">
+          <span class="text-muted block">${label}</span>
+          <strong class="font-recipe-title text-xl text-ink">${val}</strong>
+        </div>
+      `).join('');
+
+      const byRecipe = new Map();
+      events.forEach(e => {
+        if (!e.recipe_id) return;
+        const row = byRecipe.get(e.recipe_id) || { title: e.recipe_title || e.recipe_id, open: 0, save: 0, print: 0, ig: 0 };
+        if (e.event_type === 'recipe_open') row.open += 1;
+        if (e.event_type === 'save') row.save += 1;
+        if (e.event_type === 'unsave') row.save = Math.max(0, row.save - 1);
+        if (e.event_type === 'print') row.print += 1;
+        if (e.event_type === 'ig_click') row.ig += 1;
+        byRecipe.set(e.recipe_id, row);
+      });
+
+      document.getElementById('analytics-recipe-rows').innerHTML = [...byRecipe.values()].map(r => `
+        <tr class="border-b border-beige/60 last:border-0">
+          <td class="p-3 font-medium text-ink">${r.title}</td>
+          <td class="p-3">${r.open}</td>
+          <td class="p-3">${r.save}</td>
+          <td class="p-3">${r.print}</td>
+          <td class="p-3">${r.ig}</td>
+        </tr>
+      `).join('') || '<tr><td class="p-3 text-muted" colspan="5">No recipe events recorded yet.</td></tr>';
+    }
+
     function buildLogoWatermark() {
       const grid = document.getElementById('print-watermark-grid');
       grid.innerHTML = '';
@@ -698,12 +957,15 @@
     function applySettings() {
       document.getElementById('site-tagline').textContent = state.settings.tagline;
       document.getElementById('about-bio').textContent = state.settings.bio;
-      document.getElementById('hero-ig-link').href = state.settings.instagramUrl;
-      document.getElementById('drawer-ig-link').href = state.settings.instagramUrl;
-      document.getElementById('footer-ig-link').href = state.settings.instagramUrl;
+      const igUrl = state.settings.instagramUrl || 'https://www.instagram.com/shivanichronicles/';
+      document.getElementById('header-ig-handle').href = igUrl;
+      document.getElementById('header-ig-icon').href = igUrl;
+      document.getElementById('hero-ig-link').href = igUrl;
+      document.getElementById('drawer-ig-link').href = igUrl;
+      document.getElementById('footer-ig-link').href = igUrl;
       document.getElementById('edit-tagline').value = state.settings.tagline;
       document.getElementById('edit-bio').value = state.settings.bio;
-      document.getElementById('edit-ig-url').value = state.settings.instagramUrl;
+      document.getElementById('edit-ig-url').value = igUrl;
       document.getElementById('edit-webhook').value = state.settings.webhookUrl || '';
 
       const aboutImg = document.getElementById('about-photo');
@@ -732,11 +994,9 @@
     async function uploadFilesToStorage(fileList, folder) {
       const files = Array.from(fileList || []);
       const urls = [];
-
       for (const file of files) {
         const safeName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         let uploadedUrl = null;
-
         if (supabaseClient && !state.useLocalMode) {
           try {
             const { error } = await supabaseClient.storage
@@ -748,7 +1008,6 @@
             }
           } catch (_) {}
         }
-
         urls.push(uploadedUrl || await readFileAsDataUrl(file));
       }
       return urls;
@@ -764,12 +1023,28 @@
       `).join('');
     }
 
+    function syncMarginStamps() {
+      const y = window.scrollY || 0;
+      const left = document.getElementById('margin-rail-left');
+      const right = document.getElementById('margin-rail-right');
+      if (left) left.style.transform = `translateY(${Math.min(48, y * 0.06)}px)`;
+      if (right) right.style.transform = `translateY(${-Math.min(36, y * 0.04)}px)`;
+
+      document.querySelectorAll('.margin-stamp').forEach(btn => {
+        const active = !state.savedOnly && state.category === btn.dataset.marginCat;
+        btn.classList.toggle('is-active', active);
+      });
+    }
+
     function toggleSave(id) {
+      const recipe = state.recipes.find(r => r.id === id);
       if (state.savedIds.includes(id)) {
         state.savedIds = state.savedIds.filter(x => x !== id);
+        trackEvent('unsave', recipe);
         showToast('Removed from saved recipes');
       } else {
         state.savedIds.push(id);
+        trackEvent('save', recipe);
         showToast('Saved to your favorites');
       }
       localStorage.setItem('sc_saved_ids', JSON.stringify(state.savedIds));
@@ -808,7 +1083,7 @@
         pill.className = `px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
           active ? 'bg-pistaDeep text-white border-pistaDeep' : 'bg-white text-ink border-beige hover:border-pistaDeep'
         }`;
-        pill.onclick = () => { state.savedOnly = false; state.category = cat; renderFilters(); renderRecipes(); };
+        pill.onclick = () => { state.savedOnly = false; state.category = cat; renderFilters(); renderRecipes(); syncMarginStamps(); };
         pills.appendChild(pill);
 
         const link = document.createElement('button');
@@ -823,6 +1098,7 @@
           closeDrawer();
           renderFilters();
           renderRecipes();
+          syncMarginStamps();
         };
         drawerNav.appendChild(link);
       });
@@ -916,6 +1192,7 @@
               href="${recipe.instagramUrl}"
               target="_blank"
               rel="noopener noreferrer"
+              data-track-ig-recipe="${recipe.id}"
               class="block w-full text-center py-2 px-4 rounded-full border border-beige text-xs font-medium text-lotusDeep hover:bg-cream transition"
             >
               View on Instagram
@@ -930,6 +1207,7 @@
       const recipe = state.recipes.find(r => r.id === id);
       if (!recipe) return;
       state.scrollY = window.scrollY;
+      trackEvent('recipe_open', recipe);
 
       const gallery = Array.isArray(recipe.images) && recipe.images.length ? recipe.images : [recipe.image];
       const content = document.getElementById('modal-content');
@@ -1016,6 +1294,7 @@
     }
 
     function printRecipe(recipe) {
+      trackEvent('print', recipe);
       buildLogoWatermark();
       document.getElementById('print-content').innerHTML = `
         <h1 style="font-family:'Fraunces',Georgia,serif;font-size:28px;margin-bottom:6px;">${recipe.title}</h1>
@@ -1140,7 +1419,19 @@
       renderFilters();
       renderAdminRecipesList();
       renderRecipes();
+      syncMarginStamps();
       showToast(status === 'draft' ? 'Saved as draft' : 'Recipe published');
+    }
+
+    function setAdminTab(tab) {
+      ['recipes', 'settings', 'analytics'].forEach(name => {
+        document.getElementById(`admin-tab-${name}`).classList.toggle('hidden', name !== tab);
+        const btn = document.getElementById(`tab-${name}-btn`);
+        btn.className = name === tab
+          ? 'px-4 py-2 rounded-full text-xs font-semibold bg-pistaDeep text-white'
+          : 'px-4 py-2 rounded-full text-xs font-semibold border border-beige text-ink';
+      });
+      if (tab === 'analytics') renderAnalyticsDashboard();
     }
 
     function unlockAdmin(localMode = false) {
@@ -1152,6 +1443,7 @@
       renderFilters();
       renderAdminRecipesList();
       renderRecipes();
+      syncMarginStamps();
     }
 
     function openDrawer() {
@@ -1163,6 +1455,8 @@
       document.getElementById('nav-drawer').classList.add('translate-x-full');
     }
 
+    document.getElementById('header-share-btn').onclick = shareSite;
+    document.getElementById('footer-share-btn').onclick = shareSite;
     document.getElementById('menu-open-btn').onclick = openDrawer;
     document.getElementById('menu-close-btn').onclick = closeDrawer;
     document.getElementById('drawer-backdrop').onclick = closeDrawer;
@@ -1171,18 +1465,28 @@
       closeDrawer();
       renderFilters();
       renderRecipes();
+      syncMarginStamps();
     };
     document.getElementById('search-input').addEventListener('input', e => {
       state.search = e.target.value;
       renderRecipes();
     });
     document.getElementById('recipes-grid').addEventListener('click', e => {
+      const igLink = e.target.closest('a[data-track-ig-recipe]');
+      if (igLink) {
+        const recipe = state.recipes.find(r => r.id === igLink.dataset.trackIgRecipe);
+        trackEvent('ig_click', recipe);
+        return;
+      }
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const { action, id } = btn.dataset;
       if (action === 'open') openRecipeModal(id);
       if (action === 'share') shareRecipe(state.recipes.find(r => r.id === id));
       if (action === 'save') toggleSave(id);
+    });
+    document.querySelectorAll('a[data-track-ig]').forEach(a => {
+      a.addEventListener('click', () => trackEvent('ig_click', null));
     });
     document.getElementById('modal-back-btn').onclick = closeRecipeModal;
     document.getElementById('recipe-modal').addEventListener('click', e => {
@@ -1192,6 +1496,18 @@
       if (e.key === 'Escape' && !document.getElementById('recipe-modal').classList.contains('hidden')) {
         closeRecipeModal();
       }
+    });
+
+    document.querySelectorAll('.margin-stamp').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.marginCat;
+        state.savedOnly = false;
+        state.category = state.category === cat ? 'All' : cat;
+        renderFilters();
+        renderRecipes();
+        syncMarginStamps();
+        document.getElementById('recipes-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     });
 
     document.getElementById('rf-images-file').addEventListener('change', async e => {
@@ -1244,21 +1560,13 @@
       document.getElementById('admin-modal').classList.add('hidden');
       renderFilters();
       renderRecipes();
+      syncMarginStamps();
       showToast('Signed out');
     };
 
-    document.getElementById('tab-recipes-btn').onclick = () => {
-      document.getElementById('admin-tab-recipes').classList.remove('hidden');
-      document.getElementById('admin-tab-settings').classList.add('hidden');
-      document.getElementById('tab-recipes-btn').className = 'px-4 py-2 rounded-full text-xs font-semibold bg-pistaDeep text-white';
-      document.getElementById('tab-settings-btn').className = 'px-4 py-2 rounded-full text-xs font-semibold border border-beige text-ink';
-    };
-    document.getElementById('tab-settings-btn').onclick = () => {
-      document.getElementById('admin-tab-settings').classList.remove('hidden');
-      document.getElementById('admin-tab-recipes').classList.add('hidden');
-      document.getElementById('tab-settings-btn').className = 'px-4 py-2 rounded-full text-xs font-semibold bg-pistaDeep text-white';
-      document.getElementById('tab-recipes-btn').className = 'px-4 py-2 rounded-full text-xs font-semibold border border-beige text-ink';
-    };
+    document.getElementById('tab-recipes-btn').onclick = () => setAdminTab('recipes');
+    document.getElementById('tab-settings-btn').onclick = () => setAdminTab('settings');
+    document.getElementById('tab-analytics-btn').onclick = () => setAdminTab('analytics');
 
     document.getElementById('new-recipe-btn').onclick = () => openRecipeForm(null);
     document.getElementById('rf-cancel-btn').onclick = () => {
@@ -1308,10 +1616,13 @@
       showToast('Settings updated');
     };
 
+    window.addEventListener('scroll', syncMarginStamps, { passive: true });
     applySettings();
     renderFilters();
     renderRecipes();
     buildLogoWatermark();
+    syncMarginStamps();
+    trackEvent('page_view', null);
   </script>
 </body>
 </html>
