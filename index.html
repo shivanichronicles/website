@@ -188,7 +188,7 @@
         display: grid; grid-template-columns: repeat(3, 1fr); place-items: center; gap: 48px;
         position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.12; transform: rotate(-22deg) scale(1.1);
       }
-      .print-watermark img { width: 140px; height: 140px; object-fit: contain; border-radius: 50%; }
+      .print-watermark img { width: 150px; height: 150px; object-fit: contain; border-radius: 50%; }
       #print-content { position: relative; z-index: 1; }
       .print-copyright-footer {
         margin-top: 28px;
@@ -218,19 +218,19 @@
   <!-- Header -->
   <header class="sticky top-0 z-30 jaipuri-band-red backdrop-blur border-b">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 overflow-visible">
-      <div class="flex items-center gap-3 min-w-0 overflow-visible">
+      <div class="flex items-center gap-3.5 min-w-0 overflow-visible">
         <a href="#top" class="flex items-center gap-3 shrink-0 overflow-visible">
-          <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-goldSoft/60 bg-cream flex items-center justify-center shadow-md">
+          <div class="relative w-20 h-20 sm:w-24 sm:h-24 p-1 rounded-full overflow-hidden border-2 border-goldSoft/80 bg-cream flex items-center justify-center shadow-lg">
             <img
               id="header-logo-img"
               src="./logo.png"
               alt="Shivani Chronicles Logo"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-contain"
               onerror="this.classList.add('hidden'); document.getElementById('header-logo-fallback').classList.remove('hidden');"
             />
             <div id="header-logo-fallback" class="hidden flex-col items-center justify-center text-center leading-none">
-              <span class="font-recipe-title text-lg font-bold text-lotus">SC</span>
-              <span class="text-[9px] uppercase tracking-widest text-pistaDeep font-semibold">Studio</span>
+              <span class="font-recipe-title text-xl font-bold text-lotus">SC</span>
+              <span class="text-[10px] uppercase tracking-widest text-pistaDeep font-semibold">Studio</span>
             </div>
           </div>
         </a>
@@ -972,24 +972,26 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
+          // Stronger diagonal center watermark
           ctx.save();
           ctx.translate(width / 2, height / 2);
           ctx.rotate(-0.32);
-          const centerSize = Math.max(22, Math.round(Math.min(width, height) * 0.065));
+          const centerSize = Math.max(28, Math.round(Math.min(width, height) * 0.085));
           ctx.font = `700 ${centerSize}px Georgia, serif`;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
           ctx.fillText('Shivani Chronicles', 0, 0);
           ctx.restore();
 
-          const fontSize = Math.max(16, Math.round(Math.min(width, height) * 0.036));
+          // Larger corner logo + wordmark badge
+          const fontSize = Math.max(20, Math.round(Math.min(width, height) * 0.055));
           ctx.font = `700 ${fontSize}px Georgia, serif`;
           const label = 'Shivani Chronicles';
           const textWidth = ctx.measureText(label).width;
-          const logoSize = logoImg ? Math.round(fontSize * 1.45) : 0;
-          const logoGap = logoImg ? Math.round(fontSize * 0.45) : 0;
-          const padX = Math.round(fontSize * 0.72);
-          const padY = Math.round(fontSize * 0.38);
+          const logoSize = logoImg ? Math.round(fontSize * 1.8) : 0;
+          const logoGap = logoImg ? Math.round(fontSize * 0.5) : 0;
+          const padX = Math.round(fontSize * 0.8);
+          const padY = Math.round(fontSize * 0.42);
           const margin = Math.round(Math.min(width, height) * 0.035);
           const boxW = logoSize + logoGap + textWidth + padX * 2;
           const boxH = Math.max(fontSize + padY * 2, logoSize + Math.round(fontSize * 0.35));
@@ -997,7 +999,7 @@
           const y = height - boxH - margin;
 
           ctx.save();
-          ctx.fillStyle = 'rgba(51, 37, 31, 0.74)';
+          ctx.fillStyle = 'rgba(51, 37, 31, 0.80)';
           ctx.beginPath();
           if (ctx.roundRect) ctx.roundRect(x, y, boxW, boxH, boxH / 2);
           else ctx.rect(x, y, boxW, boxH);
@@ -1010,6 +1012,8 @@
             ctx.beginPath();
             ctx.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
             ctx.clip();
+            ctx.fillStyle = '#FFF9F2';
+            ctx.fillRect(lx, ly, logoSize, logoSize);
             ctx.drawImage(logoImg, lx, ly, logoSize, logoSize);
             ctx.restore();
           }
