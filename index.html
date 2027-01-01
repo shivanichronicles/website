@@ -138,6 +138,44 @@
     }
     .recipe-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(51, 37, 31, 0.16); }
 
+    .photo-watermark-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .photo-watermark-badge {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 2;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: rgba(51, 37, 31, 0.80);
+      border: 1px solid rgba(246, 215, 167, 0.55);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+    }
+    .photo-watermark-badge img {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: contain;
+      background: #FFF9F2;
+      padding: 1px;
+      flex-shrink: 0;
+    }
+    .photo-watermark-badge span {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #F6D7A7;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
     .btn-lotus { background-color: var(--lotus); color: #FFFFFF; transition: background-color 0.2s ease, transform 0.15s ease; }
     .btn-lotus:hover { background-color: var(--lotus-deep); transform: translateY(-1px); }
 
@@ -151,32 +189,36 @@
     .print-watermark { display: none; }
 
     .modal-photo-frame {
+      position: relative;
       width: 100%;
       overflow: hidden;
       border-radius: 16px;
       border: 1px solid #EDE3D6;
-      background: #FFF9F2;
+      background: #F7EFE5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .modal-photo-frame[data-orientation="landscape"] {
       aspect-ratio: 16 / 10;
       max-height: 520px;
     }
     .modal-photo-frame[data-orientation="portrait"] {
-      max-width: 440px;
+      max-width: 480px;
       margin: 0 auto;
       aspect-ratio: 4 / 5;
       max-height: 560px;
     }
     .modal-photo-frame[data-orientation="square"] {
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
       aspect-ratio: 1 / 1;
       max-height: 520px;
     }
-    .modal-photo-frame img {
+    .modal-photo-frame img.photo-main {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
     }
 
@@ -380,6 +422,9 @@
       <div id="quick-pills" class="flex flex-wrap gap-2"></div>
     </section>
 
+    <!-- Admin-Only Recipe Counts Bar -->
+    <section id="admin-recipe-counts" class="hidden bg-cream/95 border border-beige rounded-2xl px-4 py-3 shadow-sm"></section>
+
     <!-- Toast -->
     <div id="toast" class="hidden fixed bottom-6 right-6 z-50 bg-ink text-cream text-xs sm:text-sm px-4 py-3 rounded-full shadow-lg"></div>
 
@@ -493,8 +538,8 @@
         <div id="admin-tab-recipes" class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-recipe-title text-lg font-semibold text-ink">Manage Recipes &amp; Categories</h3>
-              <p class="text-[11px] text-pistaDeep">Uploaded recipe photos are automatically stamped with your logo &amp; "Shivani Chronicles" watermark.</p>
+              <h3 class="font-recipe-title text-lg font-semibold text-ink">Manage Recipes, Order &amp; Categories</h3>
+              <p class="text-[11px] text-pistaDeep">Every recipe photo is watermarked on upload and stamped with the Shivani Chronicles badge on display.</p>
             </div>
             <button id="new-recipe-btn" type="button" class="btn-lotus px-4 py-2 rounded-full text-xs font-semibold">+ Add New Recipe</button>
           </div>
@@ -522,6 +567,11 @@
               </div>
             </div>
 
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+              <input id="rf-featured" type="checkbox" class="accent-lotus rounded" />
+              <span>Pin as Featured / Chef's Special (appears at top of recipes)</span>
+            </label>
+
             <div>
               <label class="block text-xs font-medium text-muted mb-1">Short Description *</label>
               <textarea id="rf-desc" rows="2" required class="w-full bg-white border border-beige rounded-xl px-3.5 py-2 text-sm"></textarea>
@@ -533,7 +583,7 @@
                   <label class="block text-xs font-medium text-ink mb-1">Upload Recipe Photo (exact photo, watermarked)</label>
                   <input id="rf-cover-file" type="file" accept="image/*" class="w-full bg-white border border-beige rounded-xl px-3 py-2 text-xs" />
                   <div id="rf-cover-preview-wrap" class="mt-2 hidden items-center gap-2">
-                    <img id="rf-cover-preview" src="" alt="Recipe preview" class="w-24 h-16 rounded-xl object-cover border border-beige bg-white" />
+                    <img id="rf-cover-preview" src="" alt="Recipe preview" class="w-24 h-16 rounded-xl object-contain border border-beige bg-white" />
                     <button type="button" id="rf-cover-remove-btn" class="text-[11px] text-lotusDeep hover:underline">Remove photo</button>
                   </div>
                 </div>
@@ -600,8 +650,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-medium text-muted mb-1">A Little Tip from Shivani</label>
-              <input id="rf-notes" type="text" placeholder="Share a quick kitchen tip..." class="w-full bg-white border border-beige rounded-xl px-3.5 py-2 text-sm" />
+              <label class="block text-xs font-medium text-muted mb-1">A Little Tip from Shivani (one tip per line for bullets)</label>
+              <textarea id="rf-notes" rows="3" placeholder="Roast spices on low heat until aromatic&#10;Rest dough for 15 minutes before rolling" class="w-full bg-white border border-beige rounded-xl px-3.5 py-2 text-sm"></textarea>
             </div>
 
             <div class="flex flex-wrap gap-2 pt-1">
@@ -676,6 +726,12 @@
         </div>
 
         <div id="admin-tab-analytics" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-muted">Reset pre-launch analytics counts when going live.</p>
+            <button id="reset-analytics-btn" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold border border-lotus text-lotusDeep bg-white hover:bg-cream">
+              Reset Analytics
+            </button>
+          </div>
           <div id="analytics-kpis" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
           <div class="overflow-x-auto border border-beige rounded-2xl bg-cream/60">
             <table class="w-full text-left text-xs">
@@ -727,10 +783,42 @@
       return 'data:image/svg+xml,' + encodeURIComponent(svg);
     }
 
+    function watermarkBadgeHtml() {
+      return `
+        <div class="photo-watermark-badge" aria-hidden="true">
+          <img src="./logo.png" alt="" onerror="this.style.display='none';" />
+          <span>Shivani Chronicles</span>
+        </div>
+      `;
+    }
+
+    function parseTipsList(notesVal) {
+      if (Array.isArray(notesVal)) {
+        return notesVal.map(s => String(s || '').replace(/^[\s•\-*]+/, '').trim()).filter(Boolean);
+      }
+      const raw = String(notesVal || '').trim();
+      if (!raw) return [];
+      const lines = raw.includes('\n')
+        ? raw.split('\n')
+        : raw.split(/\s*[•;]\s*/);
+      return lines
+        .map(line => line.replace(/^[\s•\-*]+/, '').trim())
+        .filter(Boolean);
+    }
+
+    function sortRecipesList(list) {
+      return [...list].sort((a, b) => {
+        if (Boolean(b.isFeatured) !== Boolean(a.isFeatured)) {
+          return b.isFeatured ? 1 : -1;
+        }
+        return (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0);
+      });
+    }
+
     function loadInitialRecipes() {
       try {
         const stored = JSON.parse(localStorage.getItem('sc_recipes') || 'null');
-        if (Array.isArray(stored)) return stored;
+        if (Array.isArray(stored)) return sortRecipesList(stored);
       } catch (_) {}
       return [];
     }
@@ -818,6 +906,38 @@
       }).join('');
     }
 
+    function renderAdminRecipeCounts() {
+      const bar = document.getElementById('admin-recipe-counts');
+      if (!bar) return;
+      if (!state.isAdminUnlocked) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      const counts = new Map();
+      let draftCount = 0;
+      state.recipes.forEach(r => {
+        if (r.status === 'draft') draftCount += 1;
+        const cat = r.category || 'Uncategorized';
+        counts.set(cat, (counts.get(cat) || 0) + 1);
+      });
+
+      const catChips = [...counts.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([cat, count]) => `<span class="px-2.5 py-1 rounded-full bg-white border border-beige text-ink">${cat}: <strong>${count}</strong></span>`)
+        .join('');
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-3 py-1 rounded-full bg-pistaDeep text-white font-semibold">Total Recipes: ${state.recipes.length}</span>
+          ${draftCount ? `<span class="px-2.5 py-1 rounded-full bg-lotus/15 text-lotusDeep border border-lotus/30 font-medium">Drafts: <strong>${draftCount}</strong></span>` : ''}
+          ${catChips}
+        </div>
+      `;
+      bar.classList.remove('hidden');
+    }
+
     function parseMinutes(val) {
       const m = String(val ?? '').match(/\d+/);
       return m ? Math.max(0, parseInt(m[0], 10)) : 0;
@@ -882,7 +1002,6 @@
       return t.endsWith(':') && t.length <= 60;
     }
 
-    /* Serving Automation Helpers */
     function parseBaseServings(servingsStr) {
       const matches = String(servingsStr || '').match(/\d+(?:\.\d+)?/g);
       if (!matches || !matches.length) return 4;
@@ -972,7 +1091,6 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Stronger diagonal center watermark
           ctx.save();
           ctx.translate(width / 2, height / 2);
           ctx.rotate(-0.32);
@@ -983,7 +1101,6 @@
           ctx.fillText('Shivani Chronicles', 0, 0);
           ctx.restore();
 
-          // Larger corner logo + wordmark badge
           const fontSize = Math.max(20, Math.round(Math.min(width, height) * 0.055));
           ctx.font = `700 ${fontSize}px Georgia, serif`;
           const label = 'Shivani Chronicles';
@@ -1043,7 +1160,7 @@
         const rows = res.data;
         if (res.error || !Array.isArray(rows)) return;
 
-        const remoteRecipes = rows.map(row => {
+        const remoteRecipes = rows.map((row, idx) => {
           const images = Array.isArray(row.images) && row.images.length
             ? row.images
             : (row.image_url ? [row.image_url] : (row.image ? [row.image] : []));
@@ -1054,6 +1171,8 @@
           return {
             id: row.id,
             status: row.status || 'published',
+            isFeatured: Boolean(row.is_featured),
+            sortOrder: Number.isFinite(Number(row.sort_order)) ? Number(row.sort_order) : idx,
             title: row.title || 'Untitled Recipe',
             category: row.category || 'Mains',
             description: row.description || '',
@@ -1073,11 +1192,12 @@
 
         const remoteIds = new Set(remoteRecipes.map(r => r.id));
         const localOnlyDrafts = (state.recipes || []).filter(r => r.status === 'draft' && !remoteIds.has(r.id));
-        state.recipes = remoteRecipes.length ? [...localOnlyDrafts, ...remoteRecipes] : localOnlyDrafts;
+        state.recipes = sortRecipesList(remoteRecipes.length ? [...localOnlyDrafts, ...remoteRecipes] : localOnlyDrafts);
         saveRecipesLocal();
         renderFilters();
         renderRecipes();
         if (state.isAdminUnlocked) {
+          renderAdminRecipeCounts();
           renderAdminCategoriesList();
           renderAdminRecipesList();
         }
@@ -1287,7 +1407,7 @@
       const box = document.getElementById('rf-photo-previews');
       box.innerHTML = pendingRecipePhotos.map((src, idx) => `
         <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-beige bg-white">
-          <img src="${src}" alt="Preview ${idx + 1}" class="w-full h-full object-cover" />
+          <img src="${src}" alt="Preview ${idx + 1}" class="w-full h-full object-contain" />
           <button type="button" data-remove-photo="${idx}" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-ink/80 text-white text-[11px] leading-none">&times;</button>
         </div>
       `).join('');
@@ -1338,6 +1458,7 @@
         drawerNav.appendChild(link);
       });
       document.getElementById('drawer-saved-count').textContent = state.savedIds.length;
+      renderAdminRecipeCounts();
     }
 
     function renderRecipes() {
@@ -1345,7 +1466,7 @@
       const empty = document.getElementById('empty-state');
       const q = state.search.trim().toLowerCase();
 
-      const filtered = state.recipes.filter(r => {
+      const filtered = sortRecipesList(state.recipes).filter(r => {
         const isDraft = r.status === 'draft';
         if (state.category === 'Drafts') { if (!state.isAdminUnlocked || !isDraft) return false; }
         else if (isDraft && !state.isAdminUnlocked) return false;
@@ -1367,15 +1488,21 @@
         card.className = 'recipe-card p-4 sm:p-5 flex flex-col gap-4';
         card.innerHTML = `
           <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] uppercase tracking-wider font-semibold text-pistaDeep">${recipe.category}${recipe.status === 'draft' ? ' · Draft' : ''}${photoCount}</span>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-pistaDeep">${recipe.category}${recipe.status === 'draft' ? ' · Draft' : ''}${photoCount}</span>
+                ${recipe.isFeatured ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-goldSoft/40 text-lotusDeep border border-lotus/30 text-[10px] font-semibold uppercase tracking-wider">&#9733; Chef's Special</span>` : ''}
+              </div>
               <span class="text-xs text-muted">${recipe.totalTime}</span>
             </div>
             <h2 class="font-recipe-title text-2xl font-semibold text-ink">${recipe.title}</h2>
             <p class="text-sm text-muted leading-relaxed">${recipe.description}</p>
           </div>
-          <div class="overflow-hidden rounded-2xl border border-beige bg-cream aspect-[16/10]">
-            <img src="${safeImg}" alt="${recipe.title}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+          <div class="overflow-hidden rounded-2xl border border-beige bg-[#F7EFE5] aspect-[16/10] flex items-center justify-center">
+            <div class="photo-watermark-wrap">
+              <img src="${safeImg}" alt="${recipe.title}" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+              ${watermarkBadgeHtml()}
+            </div>
           </div>
           <div class="space-y-2.5 pt-1">
             <button type="button" data-action="open" data-id="${recipe.id}" class="btn-lotus w-full py-3 px-5 rounded-full text-sm font-semibold shadow-sm flex items-center justify-between">
@@ -1420,6 +1547,14 @@
           </li>
         `;
       }).join('');
+    }
+
+    function renderTipsListHtml(notes) {
+      const tips = parseTipsList(notes);
+      if (!tips.length) {
+        return `<p class="text-muted">Taste and adjust seasoning right before serving.</p>`;
+      }
+      return `<ul class="list-disc list-inside space-y-1.5 text-ink/90">${tips.map(tip => `<li class="leading-relaxed">${tip}</li>`).join('')}</ul>`;
     }
 
     function openRecipeModal(id) {
@@ -1476,13 +1611,14 @@
 
           <div class="space-y-2.5">
             <div id="modal-photo-frame" class="modal-photo-frame" data-orientation="landscape">
-              <img id="modal-hero-photo" src="${gallery[0]}" alt="${recipe.title}" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+              <img id="modal-hero-photo" class="photo-main" src="${gallery[0]}" alt="${recipe.title}" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+              ${watermarkBadgeHtml()}
             </div>
             ${gallery.length > 1 ? `
               <div id="modal-photo-thumbs" class="flex flex-wrap gap-2">
                 ${gallery.map((src, i) => `
                   <button type="button" data-thumb-src="${encodeURIComponent(src)}" class="w-16 h-16 rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-lotus' : 'border-beige'} bg-white">
-                    <img src="${src}" alt="${recipe.title} photo ${i + 1}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+                    <img src="${src}" alt="${recipe.title} photo ${i + 1}" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='${fallbackImg}';" />
                   </button>
                 `).join('')}
               </div>
@@ -1505,8 +1641,9 @@
             </div>
           </div>
 
-          <div class="bg-white border border-beige rounded-2xl p-5 text-sm">
-            <span class="font-semibold text-lotusDeep">A Little Tip from Shivani:</span> ${recipe.notes || 'Taste and adjust seasoning right before serving.'}
+          <div class="bg-white border border-beige rounded-2xl p-5 text-sm space-y-2">
+            <h3 class="font-semibold text-lotusDeep">A Little Tip from Shivani:</h3>
+            ${renderTipsListHtml(recipe.notes)}
           </div>
         `;
 
@@ -1570,6 +1707,10 @@
       trackEvent('print', recipe);
       buildLogoWatermark();
       const year = String(Math.max(2027, new Date().getFullYear()));
+      const tips = parseTipsList(recipe.notes);
+      const tipsHtml = tips.length
+        ? `<ul style="margin-top:6px;">${tips.map(t => `<li>${t}</li>`).join('')}</ul>`
+        : '';
       document.getElementById('print-content').innerHTML = `
         <h1 style="font-family:'Fraunces',Georgia,serif;font-size:28px;margin-bottom:6px;">${recipe.title}</h1>
         <p style="color:#6E5D52;margin-bottom:14px;">${recipe.description}</p>
@@ -1578,7 +1719,7 @@
         ${renderPrintIngredientsHtml(recipe.ingredients)}
         <h2 style="font-family:'Fraunces',Georgia,serif;font-size:20px;margin-top:18px;">Instructions</h2>
         <ol>${recipe.steps.map(s => `<li>${s}</li>`).join('')}</ol>
-        <p style="margin-top:16px;font-style:italic;"><strong>A Little Tip from Shivani:</strong> ${recipe.notes || ''}</p>
+        <div style="margin-top:16px;"><strong>A Little Tip from Shivani:</strong>${tipsHtml}</div>
         <div class="print-copyright-footer">
           &copy; ${year} Shivani Bhargesh Dave &mdash; Shivani Chronicles (www.shivanichronicles.com). All rights reserved. Original recipes and photography may not be reproduced without permission.
         </div>
@@ -1589,19 +1730,23 @@
     function renderAdminRecipesList() {
       const list = document.getElementById('admin-recipes-list');
       list.innerHTML = '';
-      state.recipes.forEach(r => {
+      sortRecipesList(state.recipes).forEach(r => {
         const count = Array.isArray(r.images) && r.images.length ? r.images.length : 1;
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl border border-beige bg-cream/60';
+        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl border border-beige bg-cream/60';
         row.innerHTML = `
           <div class="min-w-0">
             <div class="font-medium text-sm text-ink truncate">
               ${r.title}
               <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full ${r.status === 'draft' ? 'bg-lotus/15 text-lotusDeep' : 'bg-pista/25 text-pistaDeep'}">${r.status || 'published'}</span>
+              ${r.isFeatured ? `<span class="ml-1 text-[11px] px-2 py-0.5 rounded-full bg-goldSoft/50 text-lotusDeep">Chef's Special</span>` : ''}
             </div>
             <div class="text-xs text-muted">${r.category} &bull; ${count} photo${count > 1 ? 's' : ''} &bull; ${r.totalTime}</div>
           </div>
-          <div class="flex gap-2 shrink-0">
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" data-admin-feature="${r.id}" title="Pin as Chef's Special" class="px-2.5 py-1.5 rounded-full text-xs border ${r.isFeatured ? 'bg-lotus text-white border-lotus' : 'border-beige text-muted bg-white hover:border-lotus'}">${r.isFeatured ? '&#9733; Featured' : '&#9734; Pin'}</button>
+            <button type="button" data-admin-move="up" data-id="${r.id}" title="Move up" class="px-2.5 py-1.5 rounded-full text-xs border border-beige bg-white hover:border-pistaDeep">&uarr;</button>
+            <button type="button" data-admin-move="down" data-id="${r.id}" title="Move down" class="px-2.5 py-1.5 rounded-full text-xs border border-beige bg-white hover:border-pistaDeep">&darr;</button>
             <button type="button" data-admin-edit="${r.id}" class="px-3 py-1.5 rounded-full text-xs border border-pistaDeep text-pistaDeep bg-white hover:bg-cream">Edit</button>
             <button type="button" data-admin-del="${r.id}" class="px-3 py-1.5 rounded-full text-xs border border-lotus text-lotus bg-white hover:bg-cream">Delete</button>
           </div>
@@ -1616,6 +1761,7 @@
       document.getElementById('rf-id').value = recipe ? recipe.id : '';
       document.getElementById('rf-title').value = recipe ? recipe.title : '';
       syncCategorySelect(recipe && recipe.category !== 'Drafts' ? recipe.category : 'Salad');
+      document.getElementById('rf-featured').checked = Boolean(recipe?.isFeatured);
       document.getElementById('rf-desc').value = recipe ? recipe.description : '';
 
       const coverSrc = recipe && recipe.image && !String(recipe.image).startsWith('data:image/svg+xml') ? recipe.image : '';
@@ -1635,7 +1781,8 @@
       document.getElementById('rf-difficulty').value = recipe ? recipe.difficulty : 'Easy';
       document.getElementById('rf-ingredients').value = recipe ? recipe.ingredients.join('\n') : '';
       document.getElementById('rf-steps').value = recipe ? recipe.steps.join('\n') : '';
-      document.getElementById('rf-notes').value = recipe ? recipe.notes : '';
+      const tips = recipe ? parseTipsList(recipe.notes) : [];
+      document.getElementById('rf-notes').value = tips.join('\n');
     }
 
     async function persistRecipe(status) {
@@ -1653,9 +1800,14 @@
       const gallery = [cover, ...pendingRecipePhotos.filter(src => src !== cover)];
 
       const existingId = document.getElementById('rf-id').value;
+      const existingRecipe = existingId ? state.recipes.find(r => r.id === existingId) : null;
+      const isFeatured = document.getElementById('rf-featured').checked;
+      const sortOrder = existingRecipe ? (Number(existingRecipe.sortOrder) || 0) : 0;
+      const tips = parseTipsList(document.getElementById('rf-notes').value);
+
       const newRecipe = {
         id: existingId || title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4),
-        status, title, category: document.getElementById('rf-category').value, description,
+        status, isFeatured, sortOrder, title, category: document.getElementById('rf-category').value, description,
         image: cover, images: gallery,
         instagramUrl: document.getElementById('rf-ig').value.trim() || state.settings.instagramUrl,
         prepTime: `${prepMins} mins`,
@@ -1665,24 +1817,30 @@
         difficulty: document.getElementById('rf-difficulty').value,
         ingredients: document.getElementById('rf-ingredients').value.split('\n').map(s => s.trim()).filter(Boolean),
         steps: document.getElementById('rf-steps').value.split('\n').map(s => s.trim()).filter(Boolean),
-        notes: document.getElementById('rf-notes').value.trim()
+        notes: tips.join('\n')
       };
 
       let dbError = null;
       if (supabaseClient) {
         try {
-          const { error } = await supabaseClient.from('recipes').upsert({
+          const payload = {
             id: newRecipe.id, status: newRecipe.status, title: newRecipe.title, category: newRecipe.category,
             description: newRecipe.description, image_url: newRecipe.image, images: newRecipe.images,
             instagram_url: newRecipe.instagramUrl, prep_time: newRecipe.prepTime, cook_time: newRecipe.cookTime,
             total_time: newRecipe.totalTime, servings: newRecipe.servings, difficulty: newRecipe.difficulty,
-            ingredients: newRecipe.ingredients, steps: newRecipe.steps, notes: newRecipe.notes
-          });
+            ingredients: newRecipe.ingredients, steps: newRecipe.steps, notes: newRecipe.notes,
+            is_featured: newRecipe.isFeatured, sort_order: newRecipe.sortOrder
+          };
+          let { error } = await supabaseClient.from('recipes').upsert(payload);
+          if (error && /is_featured|sort_order/i.test(error.message || '')) {
+            const { is_featured, sort_order, ...fallbackPayload } = payload;
+            ({ error } = await supabaseClient.from('recipes').upsert(fallbackPayload));
+          }
           if (error) dbError = error.message;
         } catch (err) { dbError = err?.message || 'Database save failed'; }
       }
 
-      state.recipes = existingId ? state.recipes.map(r => r.id === existingId ? newRecipe : r) : [newRecipe, ...state.recipes];
+      state.recipes = sortRecipesList(existingId ? state.recipes.map(r => r.id === existingId ? newRecipe : r) : [newRecipe, ...state.recipes]);
       saveRecipesLocal();
 
       if (status === 'published') {
@@ -1721,6 +1879,7 @@
       document.getElementById('admin-auth-panel').classList.add('hidden');
       document.getElementById('admin-editor-panel').classList.remove('hidden');
       syncCategorySelect();
+      renderAdminRecipeCounts();
       renderAdminCategoriesList();
       renderFilters(); renderAdminRecipesList(); renderRecipes();
     }
@@ -1907,12 +2066,28 @@
       document.getElementById('admin-editor-panel').classList.add('hidden');
       document.getElementById('admin-auth-panel').classList.remove('hidden');
       document.getElementById('admin-modal').classList.add('hidden');
+      renderAdminRecipeCounts();
       renderFilters(); renderRecipes(); showToast('Signed out');
     };
 
     document.getElementById('tab-recipes-btn').onclick = () => setAdminTab('recipes');
     document.getElementById('tab-settings-btn').onclick = () => setAdminTab('settings');
     document.getElementById('tab-analytics-btn').onclick = () => setAdminTab('analytics');
+
+    document.getElementById('reset-analytics-btn').onclick = async () => {
+      if (!window.confirm('Reset all analytics counts to zero? This cannot be undone.')) return;
+      localStorage.removeItem(ANALYTICS_KEY);
+      let dbError = null;
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient.from('analytics_events').delete().not('event_type', 'is', null);
+          if (error) dbError = error.message;
+        } catch (err) { dbError = err?.message || 'Failed to clear Supabase analytics'; }
+      }
+      await renderAnalyticsDashboard();
+      if (dbError) showToast(`Cleared locally; Supabase error: ${dbError}`);
+      else showToast('Analytics reset to zero');
+    };
 
     document.getElementById('new-recipe-btn').onclick = () => openRecipeForm(null);
     document.getElementById('rf-cancel-btn').onclick = () => {
@@ -1924,6 +2099,42 @@
     document.getElementById('recipe-form').addEventListener('submit', e => { e.preventDefault(); persistRecipe('published'); });
 
     document.getElementById('admin-recipes-list').addEventListener('click', async e => {
+      const featureBtn = e.target.closest('button[data-admin-feature]');
+      if (featureBtn) {
+        const id = featureBtn.dataset.adminFeature;
+        const target = state.recipes.find(r => r.id === id);
+        if (!target) return;
+        target.isFeatured = !target.isFeatured;
+        state.recipes = sortRecipesList(state.recipes);
+        saveRecipesLocal();
+        if (supabaseClient) {
+          try { await supabaseClient.from('recipes').update({ is_featured: target.isFeatured }).eq('id', id); } catch (_) {}
+        }
+        renderAdminRecipesList(); renderRecipes();
+        showToast(target.isFeatured ? "Pinned as Chef's Special!" : 'Unpinned from Featured');
+        return;
+      }
+
+      const moveBtn = e.target.closest('button[data-admin-move]');
+      if (moveBtn) {
+        const dir = moveBtn.dataset.adminMove === 'up' ? -1 : 1;
+        const ordered = sortRecipesList(state.recipes);
+        const idx = ordered.findIndex(r => r.id === moveBtn.dataset.id);
+        const swapIdx = idx + dir;
+        if (idx === -1 || swapIdx < 0 || swapIdx >= ordered.length) return;
+        [ordered[idx], ordered[swapIdx]] = [ordered[swapIdx], ordered[idx]];
+        ordered.forEach((r, i) => { r.sortOrder = i; });
+        state.recipes = ordered;
+        saveRecipesLocal();
+        if (supabaseClient) {
+          for (const r of ordered) {
+            try { await supabaseClient.from('recipes').update({ sort_order: r.sortOrder }).eq('id', r.id); } catch (_) {}
+          }
+        }
+        renderAdminRecipesList(); renderRecipes();
+        return;
+      }
+
       const editBtn = e.target.closest('button[data-admin-edit]');
       const delBtn = e.target.closest('button[data-admin-del]');
       if (editBtn) { const found = state.recipes.find(r => r.id === editBtn.dataset.adminEdit); if (found) openRecipeForm(found); }
