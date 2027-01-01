@@ -260,7 +260,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Launch Gate Overlay (manual toggle, no countdown timer) -->
-  <div id="launch-gate" class="fixed inset-0 z-50 hidden items-center justify-center p-6 jaipuri-band-red text-cream">
+  <div id="launch-gate" class="fixed inset-0 z-40 hidden items-center justify-center p-6 jaipuri-band-red text-cream">
     <div class="max-w-md w-full rounded-3xl bg-cream text-ink border border-beige shadow-2xl p-8 text-center space-y-4">
       <p class="text-xs uppercase tracking-[0.22em] text-pistaDeep font-semibold">Shivani Chronicles</p>
       <h1 class="font-recipe-title text-3xl font-semibold">Under Construction</h1>
@@ -780,7 +780,6 @@
 
   <script>
     const SUPABASE_URL = 'https://nwznxdhnfqiwvprqbziy.supabase.co';
-    // Replace with your active anon / public key from Supabase -> Project Settings -> API
     const SUPABASE_ANON_KEY = 'sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy';
     const STORAGE_BUCKET = 'recipe-media';
     const ANALYTICS_KEY = 'sc_analytics_events';
@@ -791,13 +790,8 @@
     const DEFAULT_BIO =
       "Welcome in! Cooking has always been my favorite way to slow down, lift the mood, and turn an ordinary day into something warm and comforting. Even on the busiest days, a fragrant tadka or a sweet homemade treat has a quiet way of brightening everything around it—and I’m so glad to share those little moments and easy recipes with you.";
 
-    const hasValidSupabaseKey =
-      typeof SUPABASE_ANON_KEY === 'string' &&
-      SUPABASE_ANON_KEY.trim().length > 20 &&
-      !SUPABASE_ANON_KEY.includes('sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy');
-
     const supabaseClient =
-      window.supabase?.createClient && hasValidSupabaseKey
+      window.supabase?.createClient && SUPABASE_ANON_KEY
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
         : null;
 
@@ -1484,6 +1478,8 @@
       filtered.forEach(recipe => {
         const isSaved = state.savedIds.includes(recipe.id);
         const photoCount = Array.isArray(recipe.images) && recipe.images.length > 1 ? ` · ${recipe.images.length} photos` : '';
+        const fallbackImg = svgArtwork(recipe.title || 'Recipe', '#A8B878', '#FFF4E6');
+        const safeImg = recipe.image || fallbackImg;
         const card = document.createElement('article');
         card.className = 'recipe-card p-4 sm:p-5 flex flex-col gap-4';
         card.innerHTML = `
@@ -1499,7 +1495,7 @@
           </div>
 
           <div class="overflow-hidden rounded-2xl border border-beige bg-cream aspect-[16/10]">
-            <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-full object-cover" />
+            <img src="${safeImg}" alt="${recipe.title}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />
           </div>
 
           <div class="space-y-2.5 pt-1">
@@ -1564,7 +1560,8 @@
       state.scrollY = window.scrollY;
       trackEvent('recipe_open', recipe);
 
-      const gallery = Array.isArray(recipe.images) && recipe.images.length ? recipe.images : [recipe.image];
+      const fallbackImg = svgArtwork(recipe.title || 'Recipe', '#A8B878', '#FFF4E6');
+      const gallery = Array.isArray(recipe.images) && recipe.images.length ? recipe.images : [recipe.image || fallbackImg];
       const content = document.getElementById('modal-content');
       content.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -1592,13 +1589,13 @@
 
         <div class="space-y-2.5">
           <div class="overflow-hidden rounded-2xl border border-beige bg-white max-h-96">
-            <img id="modal-hero-photo" src="${gallery[0]}" alt="${recipe.title}" class="w-full h-full object-cover" />
+            <img id="modal-hero-photo" src="${gallery[0]}" alt="${recipe.title}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />
           </div>
           ${gallery.length > 1 ? `
             <div id="modal-photo-thumbs" class="flex flex-wrap gap-2">
               ${gallery.map((src, i) => `
                 <button type="button" data-thumb-src="${encodeURIComponent(src)}" class="w-16 h-16 rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-lotus' : 'border-beige'} bg-white">
-                  <img src="${src}" alt="${recipe.title} photo ${i + 1}" class="w-full h-full object-cover" />
+                  <img src="${src}" alt="${recipe.title} photo ${i + 1}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />
                 </button>
               `).join('')}
             </div>
@@ -1939,7 +1936,7 @@
     document.getElementById('admin-signin-btn').onclick = async () => {
       setAdminAuthError('');
       if (!supabaseClient) {
-        const msg = 'Supabase key is not set yet. Paste your anon/public key into SUPABASE_ANON_KEY in index.html.';
+        const msg = 'Supabase client unavailable.';
         setAdminAuthError(msg);
         return showToast(msg);
       }
