@@ -259,15 +259,14 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Launch Gate Overlay (12:00 AM EST) -->
+  <!-- Launch Gate Overlay (manual toggle, no countdown timer) -->
   <div id="launch-gate" class="fixed inset-0 z-50 hidden items-center justify-center p-6 jaipuri-band-red text-cream">
     <div class="max-w-md w-full rounded-3xl bg-cream text-ink border border-beige shadow-2xl p-8 text-center space-y-4">
       <p class="text-xs uppercase tracking-[0.22em] text-pistaDeep font-semibold">Shivani Chronicles</p>
       <h1 class="font-recipe-title text-3xl font-semibold">Under Construction</h1>
       <p class="text-sm text-muted leading-relaxed">
-        We’re putting the final touches in the kitchen. Recipes go live tonight at <strong class="text-ink">12:00 AM EST</strong>.
+        We’re putting the final touches in the kitchen. Recipes go live at <strong class="text-ink">midnight</strong>.
       </p>
-      <p id="launch-countdown" class="text-xs font-semibold text-lotusDeep"></p>
     </div>
   </div>
 
@@ -581,6 +580,7 @@
 
       <div id="admin-auth-panel" class="space-y-4">
         <p class="text-sm text-muted">Sign in to upload watermarked photos, publish recipes, and edit settings—or use Local Draft Mode.</p>
+        <div id="admin-auth-error" class="hidden rounded-xl border border-lotus bg-cream px-4 py-2.5 text-xs text-lotusDeep font-medium"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input id="admin-email" type="email" placeholder="Admin email" class="border border-beige rounded-xl px-4 py-2.5 text-sm" />
           <input id="admin-password" type="password" placeholder="Password" class="border border-beige rounded-xl px-4 py-2.5 text-sm" />
@@ -780,16 +780,24 @@
 
   <script>
     const SUPABASE_URL = 'https://nwznxdhnfqiwvprqbziy.supabase.co';
+    // Replace with your active anon / public key from Supabase -> Project Settings -> API
     const SUPABASE_ANON_KEY = 'sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy';
     const STORAGE_BUCKET = 'recipe-media';
     const ANALYTICS_KEY = 'sc_analytics_events';
-    const LAUNCH_AT_EST = Date.parse('2027-01-01T00:00:00-05:00');
+
+    // Set to false when everything is fixed and you are ready to go live
+    const LAUNCH_GATE_ENABLED = true;
 
     const DEFAULT_BIO =
       "Welcome in! Cooking has always been my favorite way to slow down, lift the mood, and turn an ordinary day into something warm and comforting. Even on the busiest days, a fragrant tadka or a sweet homemade treat has a quiet way of brightening everything around it—and I’m so glad to share those little moments and easy recipes with you.";
 
+    const hasValidSupabaseKey =
+      typeof SUPABASE_ANON_KEY === 'string' &&
+      SUPABASE_ANON_KEY.trim().length > 20 &&
+      !SUPABASE_ANON_KEY.includes('sb_publishable_H0etftJTqHPq3sHBRvvIiw_i0LI9nFy');
+
     const supabaseClient =
-      window.supabase?.createClient && SUPABASE_ANON_KEY
+      window.supabase?.createClient && hasValidSupabaseKey
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
         : null;
 
@@ -897,6 +905,14 @@
       }
     ];
 
+    function loadInitialRecipes() {
+      try {
+        const stored = JSON.parse(localStorage.getItem('sc_recipes') || 'null');
+        if (Array.isArray(stored) && stored.length > 0) return stored;
+      } catch (_) {}
+      return STARTER_RECIPES;
+    }
+
     const CATEGORIES = ['All', 'Breakfast', 'Desserts', 'Drinks', 'Mains', 'Snacks', 'Drafts'];
     const state = {
       category: 'All',
@@ -911,7 +927,7 @@
         aboutPhoto: '',
         aboutBgPhoto: ''
       },
-      recipes: JSON.parse(localStorage.getItem('sc_recipes') || 'null') || STARTER_RECIPES,
+      recipes: loadInitialRecipes(),
       scrollY: 0,
       isAdminUnlocked: false,
       useLocalMode: false
@@ -927,19 +943,13 @@
       if (!gate) return;
       const params = new URLSearchParams(location.search);
       const bypassGate = params.get('preview') === '1' || location.hash === '#preview';
-      const remaining = LAUNCH_AT_EST - Date.now();
-      if (bypassGate || remaining <= 0) {
+      if (!LAUNCH_GATE_ENABLED || bypassGate) {
         gate.classList.add('hidden');
         gate.classList.remove('flex');
         return;
       }
       gate.classList.remove('hidden');
       gate.classList.add('flex');
-      const mins = Math.max(1, Math.ceil(remaining / 60000));
-      const hrs = Math.floor(mins / 60);
-      const remMins = mins % 60;
-      document.getElementById('launch-countdown').textContent =
-        hrs > 0 ? `Opening in ~${hrs}h ${remMins}m` : `Opening in ~${remMins}m`;
     }
 
     function showToast(msg) {
@@ -948,6 +958,18 @@
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function setAdminAuthError(msg = '') {
+      const el = document.getElementById('admin-auth-error');
+      if (!el) return;
+      if (!msg) {
+        el.textContent = '';
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
 
     function setRecipeFormError(msg = '') {
@@ -1794,6 +1816,7 @@
     }
 
     function unlockAdmin(localMode = false) {
+      setAdminAuthError('');
       state.isAdminUnlocked = true;
       state.useLocalMode = localMode;
       document.getElementById('admin-mode-badge').textContent = localMode ? 'Local Draft Mode' : 'Supabase Connected';
@@ -1914,11 +1937,23 @@
     document.getElementById('admin-close-btn').onclick = () => document.getElementById('admin-modal').classList.add('hidden');
     document.getElementById('admin-demo-btn').onclick = () => unlockAdmin(true);
     document.getElementById('admin-signin-btn').onclick = async () => {
-      if (!supabaseClient) return showToast('Supabase client unavailable');
+      setAdminAuthError('');
+      if (!supabaseClient) {
+        const msg = 'Supabase key is not set yet. Paste your anon/public key into SUPABASE_ANON_KEY in index.html.';
+        setAdminAuthError(msg);
+        return showToast(msg);
+      }
       const email = document.getElementById('admin-email').value.trim();
       const password = document.getElementById('admin-password').value;
+      if (!email || !password) {
+        setAdminAuthError('Enter both your admin email and password.');
+        return;
+      }
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return showToast(error.message);
+      if (error) {
+        setAdminAuthError(error.message);
+        return showToast(error.message);
+      }
       unlockAdmin(false);
       await loadRecipesFromSupabase();
       showToast('Signed in');
@@ -2007,7 +2042,6 @@
     };
 
     enforceLaunchGate();
-    setInterval(enforceLaunchGate, 30000);
     applySettings();
     renderFilters();
     renderRecipes();
