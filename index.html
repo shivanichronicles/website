@@ -138,44 +138,6 @@
     }
     .recipe-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(51, 37, 31, 0.16); }
 
-    .photo-watermark-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-    }
-    .photo-watermark-badge {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      z-index: 2;
-      pointer-events: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px 4px 5px;
-      border-radius: 999px;
-      background: rgba(51, 37, 31, 0.80);
-      border: 1px solid rgba(246, 215, 167, 0.55);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
-    }
-    .photo-watermark-badge img {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      object-fit: contain;
-      background: #FFF9F2;
-      padding: 1px;
-      flex-shrink: 0;
-    }
-    .photo-watermark-badge span {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: #F6D7A7;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-
     .btn-lotus { background-color: var(--lotus); color: #FFFFFF; transition: background-color 0.2s ease, transform 0.15s ease; }
     .btn-lotus:hover { background-color: var(--lotus-deep); transform: translateY(-1px); }
 
@@ -539,7 +501,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="font-recipe-title text-lg font-semibold text-ink">Manage Recipes, Order &amp; Categories</h3>
-              <p class="text-[11px] text-pistaDeep">Every recipe photo is watermarked on upload and stamped with the Shivani Chronicles badge on display.</p>
+              <p class="text-[11px] text-pistaDeep">New uploads are watermarked automatically; existing stamped photos display as-is without duplicate badges.</p>
             </div>
             <button id="new-recipe-btn" type="button" class="btn-lotus px-4 py-2 rounded-full text-xs font-semibold">+ Add New Recipe</button>
           </div>
@@ -781,15 +743,6 @@
         <text x="400" y="472" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#3E3028">${title}</text>
       </svg>`;
       return 'data:image/svg+xml,' + encodeURIComponent(svg);
-    }
-
-    function watermarkBadgeHtml() {
-      return `
-        <div class="photo-watermark-badge" aria-hidden="true">
-          <img src="./logo.png" alt="" onerror="this.style.display='none';" />
-          <span>Shivani Chronicles</span>
-        </div>
-      `;
     }
 
     function parseTipsList(notesVal) {
@@ -1407,7 +1360,7 @@
       const box = document.getElementById('rf-photo-previews');
       box.innerHTML = pendingRecipePhotos.map((src, idx) => `
         <div class="relative w-16 h-16 rounded-xl overflow-hidden border border-beige bg-white">
-          <img src="${src}" alt="Preview ${idx + 1}" class="w-full h-full object-contain" />
+          <img src="${src}" alt="Preview ${idx + 1}" class="w-full h-full object-cover" />
           <button type="button" data-remove-photo="${idx}" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-ink/80 text-white text-[11px] leading-none">&times;</button>
         </div>
       `).join('');
@@ -1498,11 +1451,8 @@
             <h2 class="font-recipe-title text-2xl font-semibold text-ink">${recipe.title}</h2>
             <p class="text-sm text-muted leading-relaxed">${recipe.description}</p>
           </div>
-          <div class="overflow-hidden rounded-2xl border border-beige bg-[#F7EFE5] aspect-[16/10] flex items-center justify-center">
-            <div class="photo-watermark-wrap">
-              <img src="${safeImg}" alt="${recipe.title}" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='${fallbackImg}';" />
-              ${watermarkBadgeHtml()}
-            </div>
+          <div class="overflow-hidden rounded-2xl border border-beige bg-cream aspect-[16/10]">
+            <img src="${safeImg}" alt="${recipe.title}" class="w-full h-full object-cover object-center" onerror="this.onerror=null;this.src='${fallbackImg}';" />
           </div>
           <div class="space-y-2.5 pt-1">
             <button type="button" data-action="open" data-id="${recipe.id}" class="btn-lotus w-full py-3 px-5 rounded-full text-sm font-semibold shadow-sm flex items-center justify-between">
@@ -1612,13 +1562,12 @@
           <div class="space-y-2.5">
             <div id="modal-photo-frame" class="modal-photo-frame" data-orientation="landscape">
               <img id="modal-hero-photo" class="photo-main" src="${gallery[0]}" alt="${recipe.title}" onerror="this.onerror=null;this.src='${fallbackImg}';" />
-              ${watermarkBadgeHtml()}
             </div>
             ${gallery.length > 1 ? `
               <div id="modal-photo-thumbs" class="flex flex-wrap gap-2">
                 ${gallery.map((src, i) => `
                   <button type="button" data-thumb-src="${encodeURIComponent(src)}" class="w-16 h-16 rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-lotus' : 'border-beige'} bg-white">
-                    <img src="${src}" alt="${recipe.title} photo ${i + 1}" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='${fallbackImg}';" />
+                    <img src="${src}" alt="${recipe.title} photo ${i + 1}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${fallbackImg}';" />
                   </button>
                 `).join('')}
               </div>
